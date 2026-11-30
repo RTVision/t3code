@@ -1054,6 +1054,7 @@ it.effect("reads the active MCP binding when a handoff starts the native Codex t
       assert.deepEqual(threadStartParams, {
         cwd: CODEX_TEST_RUNTIME_POLICY.cwd,
         model: CODEX_TEST_MODEL_SELECTION.model,
+        threadSource: "user",
         config: {
           ...CodexAdapterV2.CODEX_THREAD_CONFIG,
           [T3_THREAD_ENV_KEY]: threadId,
