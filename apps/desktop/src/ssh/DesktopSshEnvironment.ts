@@ -2,6 +2,7 @@ import type {
   DesktopDiscoveredSshHost,
   DesktopSshEnvironmentBootstrap,
   DesktopSshEnvironmentTarget,
+  DesktopSshEnvironmentEnsureOptions,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { SshRunner } from "@t3tools/ssh/runner";
@@ -70,8 +71,9 @@ export class DesktopSshEnvironment extends Context.Service<
     ) => Effect.Effect<DesktopSshEnvironmentTarget, SshCommandError | SshInvalidTargetError>;
     readonly ensureEnvironment: (
       target: DesktopSshEnvironmentTarget,
-      options?: { readonly issuePairingToken?: boolean; readonly isNewTarget?: boolean },
+      options?: DesktopSshEnvironmentEnsureOptions,
     ) => Effect.Effect<DesktopSshEnvironmentBootstrap, DesktopSshEnvironmentOperationError>;
+    readonly finishTunnelClaim: (claim: string, retain: boolean) => Effect.Effect<void>;
     readonly disconnectEnvironment: (
       target: DesktopSshEnvironmentTarget,
     ) => Effect.Effect<void, DesktopSshEnvironmentOperationError>;
@@ -251,6 +253,7 @@ export const make = Effect.fn("DesktopSshEnvironment.make")(function* (
         );
       },
     ),
+    finishTunnelClaim: manager.finishTunnelClaim,
     disconnectEnvironment: Effect.fn("desktop.ssh.disconnectEnvironment")(function* (target) {
       return yield* withRunner((runner) =>
         prepareTargetForSshRunner(target, runner, platform, false).pipe(

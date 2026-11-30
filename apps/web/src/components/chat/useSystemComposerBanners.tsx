@@ -163,7 +163,10 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
   const serverUpdateFailureDismissed =
     serverUpdateState === dismissedServerUpdateState ||
     isServerUpdateFailureDismissed(serverUpdateState);
-  const lowDiskSpace = serverConfig?.lowDiskSpace ?? null;
+  const lowDiskSpace =
+    serverConfig?.environment.capabilities.hostPressure === true
+      ? null
+      : (serverConfig?.lowDiskSpace ?? null);
   const lowDiskSpaceKey =
     lowDiskSpace === null
       ? null

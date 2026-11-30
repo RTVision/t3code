@@ -25,10 +25,7 @@ const mocks = vi.hoisted(() => ({
   emptyStateUrl: null as ((url: string) => void) | null,
   togglePictureInPicture: null as (() => void) | null,
   toggleNativePictureInPicture: null as (() => void) | null,
-  pictureInPicturePressed: false,
-  miniPlayerTabId: null as string | null,
   openMiniPlayer: vi.fn(),
-  closeMiniPlayer: vi.fn(),
   closeRightPanel: vi.fn(),
   openPictureInPicture: vi.fn(async (_tabId: string): Promise<void> => undefined),
   closePictureInPicture: vi.fn(async (_tabId: string): Promise<void> => undefined),
@@ -232,34 +229,12 @@ vi.mock("~/browser/browserSurfaceStore", () => ({
   ) => select({ byTabId: {} }),
 }));
 
-vi.mock("~/previewMiniPlayerStore", () => {
-  const usePreviewMiniPlayerStore = Object.assign(
-    (select: (state: unknown) => unknown) =>
-      select({
-        byThreadKey: mocks.miniPlayerTabId
-          ? {
-              "environment-1:thread-1": {
-                source: { kind: "browser", tabId: mocks.miniPlayerTabId },
-                position: null,
-              },
-            }
-          : {},
-      }),
-    {
-      getState: () => ({
-        open: mocks.openMiniPlayer,
-        close: mocks.closeMiniPlayer,
-      }),
-    },
-  );
-  return {
-    browserMiniPlayerSource: (tabId: string) => ({ kind: "browser", tabId }),
-    selectThreadPreviewMiniPlayerTabId: (
-      byThreadKey: Record<string, { source: { tabId: string }; position: null }>,
-    ) => byThreadKey["environment-1:thread-1"]?.source.tabId ?? null,
-    usePreviewMiniPlayerStore,
-  };
-});
+vi.mock("~/previewMiniPlayerStore", () => ({
+  browserMiniPlayerSource: (tabId: string) => ({ kind: "browser", tabId }),
+  usePreviewMiniPlayerStore: {
+    getState: () => ({ open: mocks.openMiniPlayer }),
+  },
+}));
 
 vi.mock("~/rightPanelStore", () => ({
   selectSelectedRightPanelSurface: () => null,
@@ -293,7 +268,6 @@ vi.mock("./PreviewChromeRow", () => ({
     onSubmit: (url: string) => void;
     onPickElement?: () => void;
     onPictureInPicture?: () => void;
-    pictureInPicture?: boolean;
     trailingActions?: ReactElement<{ actions?: { toggleNativePictureInPicture?: () => void } }>;
   }) => {
     mocks.submittedUrl = props.onSubmit;
@@ -301,7 +275,6 @@ vi.mock("./PreviewChromeRow", () => ({
     mocks.togglePictureInPicture = props.onPictureInPicture ?? null;
     mocks.toggleNativePictureInPicture =
       props.trailingActions?.props.actions?.toggleNativePictureInPicture ?? null;
-    mocks.pictureInPicturePressed = props.pictureInPicture ?? false;
     return mocks.useRealPreviewState ? (props.trailingActions ?? null) : null;
   },
 }));
@@ -553,10 +526,7 @@ describe("PreviewView navigation", () => {
     mocks.emptyStateUrl = null;
     mocks.togglePictureInPicture = null;
     mocks.toggleNativePictureInPicture = null;
-    mocks.pictureInPicturePressed = false;
-    mocks.miniPlayerTabId = null;
     mocks.openMiniPlayer.mockClear();
-    mocks.closeMiniPlayer.mockClear();
     mocks.closeRightPanel.mockClear();
     mocks.openPictureInPicture.mockClear();
     mocks.closePictureInPicture.mockClear();
@@ -749,7 +719,7 @@ describe("PreviewView navigation", () => {
     );
   });
 
-  it("opens and closes a thread-scoped floating preview for the active tab", async () => {
+  it("floats the active tab and closes the thread's preview panel", () => {
     const props = {
       threadRef: {
         environmentId: EnvironmentId.make("environment-1"),
@@ -760,19 +730,12 @@ describe("PreviewView navigation", () => {
     } as const;
 
     renderToStaticMarkup(withI18n(<PreviewView {...props} />));
-    expect(mocks.pictureInPicturePressed).toBe(false);
     mocks.togglePictureInPicture?.();
     expect(mocks.openMiniPlayer).toHaveBeenCalledWith(props.threadRef, {
       kind: "browser",
       tabId: "tab-1",
     });
     expect(mocks.closeRightPanel).toHaveBeenCalledWith(props.threadRef);
-
-    mocks.miniPlayerTabId = "tab-1";
-    renderToStaticMarkup(withI18n(<PreviewView {...props} />));
-    expect(mocks.pictureInPicturePressed).toBe(true);
-    mocks.togglePictureInPicture?.();
-    expect(mocks.closeMiniPlayer).toHaveBeenCalledWith(props.threadRef);
   });
 
   it("keeps the native preview window as a secondary action", async () => {

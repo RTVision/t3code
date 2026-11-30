@@ -222,8 +222,12 @@ export function PullRequestChecksPopover({
           <span className="min-w-0 truncate tabular-nums">{countLabel}</span>
         ) : null}
       </PopoverTrigger>
-      {/* Wide enough for the CI run rows either body can append. */}
-      <PopoverPopup align="start" width="xl" side="bottom">
+      <PopoverPopup
+        align="start"
+        width="xl"
+        side="bottom"
+        onClick={(event) => event.stopPropagation()}
+      >
         <p className="mb-2 font-medium text-sm">{presentation.label}</p>
         {summary === null ? null : <p className="mb-2 text-muted-foreground text-xs">{summary}</p>}
         {stale ? (
