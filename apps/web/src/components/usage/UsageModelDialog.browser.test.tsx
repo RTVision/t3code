@@ -3,6 +3,7 @@ import {
   AuthDiagnosticsReadScope,
   USAGE_CONTRACT_VERSION,
   UsageSummary,
+  type EnvironmentId,
   type UsageSummaryInput,
 } from "@t3tools/contracts";
 import { Schema } from "effect";
@@ -25,13 +26,17 @@ vi.mock("../../state/presentation", async () => ({
     ),
   },
 }));
-vi.mock("../../state/session", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/session")>()),
-  environmentSession: {
-    sessionStateAtom: () =>
-      Atom.make(AsyncResult.success({ authenticated: true, scopes: [AuthDiagnosticsReadScope] })),
-  },
-}));
+vi.mock("../../state/session", async (importOriginal) => {
+  const { AsyncResult, Atom } = await import("effect/reactivity");
+  return {
+    ...(await importOriginal<typeof import("../../state/session")>()),
+    environmentSession: {
+      sessionStateAtom: Atom.family((_environmentId: EnvironmentId) =>
+        Atom.make(AsyncResult.success({ authenticated: true, scopes: [AuthDiagnosticsReadScope] })),
+      ),
+    },
+  };
+});
 vi.mock("../../state/server", () => ({
   serverEnvironment: {
     usageSummary: ({ input }: { readonly input: UsageSummaryInput }) =>
