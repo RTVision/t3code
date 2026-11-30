@@ -105,6 +105,7 @@ export interface UsageView {
   readonly shown: {
     readonly window: UsageSummaryInput;
     readonly merged: MergedUsage;
+    readonly environments: readonly EnvironmentUsageStatus[];
   } | null;
   readonly isPartial: boolean;
   readonly refresh: (input?: UsageSummaryInput) => Promise<void>;
@@ -251,6 +252,7 @@ export function useUsage(
     setLastAnswered({
       window: input,
       merged,
+      environments: selectedEnvironments,
       selection: selectedEnvironmentIds,
       hidden: hiddenProviders,
       readableSessions,
@@ -266,10 +268,9 @@ export function useUsage(
     lastAnswered.hidden === hiddenProviders
       ? lastAnswered
       : null;
-  const shown =
-    answeredCount > 0
-      ? { window: input, merged }
-      : (kept ?? (isPending ? null : { window: input, merged }));
+  const fresh = { window: input, merged, environments: selectedEnvironments };
+  const shown = answeredCount > 0 ? fresh : (kept ?? (isPending ? null : fresh));
+
   return {
     merged,
     environments,

@@ -375,7 +375,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
+  // Updating a queued message saves `/usage-limits` as its text.
   const usageLimitsOffered =
+    queuedEdit === null &&
     selectedProviderStatus !== null &&
     hasProviderUsageLimits(
       selectedProviderStatus.driver,
@@ -813,7 +815,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
             onPress={openSettings}
           />
         ) : null}
-        {props.serverConfig?.lowDiskSpace ? (
+        {props.serverConfig?.lowDiskSpace &&
+        props.serverConfig.environment.capabilities.hostPressure !== true ? (
           <LowDiskSpaceBanner
             report={props.serverConfig.lowDiskSpace}
             environmentLabel={props.environmentLabel}
