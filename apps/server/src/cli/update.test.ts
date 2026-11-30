@@ -886,7 +886,7 @@ it.layer(NodeServices.layer)("t3 update with a service whose home it cannot read
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provideService(HostProcess.IsExecutable, true),
-      Effect.provideService(HostProcess.LinuxLibc, "glibc"),
+      Effect.provideService(HostProcess.LinuxLibc, "gnu"),
       Effect.provideService(HostProcess.Environment, { PATH: "" }),
     ),
   );
@@ -1019,7 +1019,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provideService(HostProcess.IsExecutable, true),
-      Effect.provideService(HostProcess.LinuxLibc, "glibc"),
+      Effect.provideService(HostProcess.LinuxLibc, "gnu"),
       Effect.provideService(HostProcess.Environment, { PATH: "" }),
     ),
   );
@@ -1075,7 +1075,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provideService(HostProcess.IsExecutable, true),
-      Effect.provideService(HostProcess.LinuxLibc, "glibc"),
+      Effect.provideService(HostProcess.LinuxLibc, "gnu"),
       Effect.provideService(HostProcess.Architecture, "x64"),
       Effect.provideService(HostProcess.Environment, { PATH: "" }),
     ),
@@ -1133,7 +1133,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
       Effect.provideService(HostProcess.IsExecutable, true),
-      Effect.provideService(HostProcess.LinuxLibc, "glibc"),
+      Effect.provideService(HostProcess.LinuxLibc, "gnu"),
       Effect.provideService(HostProcess.Architecture, "x64"),
       Effect.provideService(HostProcess.Environment, {
         PATH: "",
