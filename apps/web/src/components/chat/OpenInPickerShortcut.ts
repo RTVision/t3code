@@ -85,7 +85,7 @@ export function useOpenFavoriteEditorShortcut({
           });
           return;
         }
-        announce(m(msg("Opened in {editor}", { editor: label })));
+        announce(m(msg`Opened in ${{ editor: label }}`));
       });
     };
     window.addEventListener("keydown", handler);

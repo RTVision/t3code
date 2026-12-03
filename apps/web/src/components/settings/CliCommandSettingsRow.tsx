@@ -62,38 +62,28 @@ export function CliCommandSettingsRow() {
   const installed = state.installedPath !== null;
   const description = state.shadowedBy
     ? resolve(
-        msg("Another t3 at {path} runs first in a new terminal. Remove it to use T3 Code's.", {
-          path: state.shadowedBy,
-        }),
+        msg`Another t3 at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use T3 Code's.`,
       )
     : !installed
       ? resolve(msg("Run T3 Code's CLI as `t3` from any terminal."))
       : state.installedPath?.toLowerCase().endsWith(".cmd")
-        ? `Installed at ${state.installedPath}. Its folder was added to your user PATH. Other t3 commands may take precedence; run this full path to use the desktop version.`
+        ? resolve(
+            msg`Installed at ${{ path: state.installedPath }}. Its folder was added to your user PATH. Other t3 commands may take precedence. Run this full path to use the desktop version.`,
+          )
         : state.onPath
           ? resolve(
-              msg("Installed at {path}. Open a new terminal to use it.", {
-                path: state.installedPath,
-              }),
+              msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,
             )
           : state.pathSetup?.added
             ? resolve(
-                msg(
-                  "Installed at {path} and added to PATH in {file}. Open a new terminal to use it.",
-                  { path: state.installedPath, file: state.pathSetup.file },
-                ),
+                msg`Installed at ${{ path: state.installedPath }} and added to PATH in ${{ file: state.pathSetup.file }}. Open a new terminal to use it.`,
               )
             : state.pathSetup
               ? resolve(
-                  msg("Installed at {path}, which is not on your PATH yet.", {
-                    path: state.installedPath,
-                  }),
+                  msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
                 )
               : resolve(
-                  msg(
-                    "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `t3`.",
-                    { path: state.installedPath },
-                  ),
+                  msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`t3\`.`,
                 );
 
   return (
@@ -114,8 +104,8 @@ export function CliCommandSettingsRow() {
             onClick={() => run(installed ? "uninstall" : "install")}
           >
             {installed
-              ? resolve(msg("Remove", { $context: "verb, uninstalls the t3 command" }))
-              : resolve(msg("Install", { $context: "verb, installs the t3 command" }))}
+              ? resolve(msg({ context: "verb, uninstalls the t3 command" })`Remove`)
+              : resolve(msg({ context: "verb, installs the t3 command" })`Install`)}
           </Button>
         </div>
       }

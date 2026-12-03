@@ -1,4 +1,4 @@
-import { useGT, T } from "gt-react";
+import { select, useGT, T } from "gt-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { LegendListRef } from "@legendapp/list/react";
 import type { RunId } from "@t3tools/contracts";
@@ -178,8 +178,8 @@ export function VimTimeline({
           <input
             ref={input}
             autoFocus
-            aria-label={gt("Search conversation")}
-            placeholder={gt("Search conversation; Enter to search, Esc to cancel")}
+            aria-label={gt`Search conversation`}
+            placeholder={gt`Search conversation; Enter to search, Esc to cancel`}
             className="w-full bg-transparent p-1 outline-none"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -199,22 +199,25 @@ export function VimTimeline({
           <span role="status">
             {goToTop
               ? historyPaused
-                ? gt("Earlier history loading paused")
-                : gt("Loading the start of the conversation…")
-              : gt(
-                  "{query}: {current}/{total} matches{history, select, paused { · earlier messages not searched yet} searching { · searching earlier messages…} other {}}{unavailable, select, yes { · history unavailable; results are incomplete} other {}}",
+                ? gt`Earlier history loading paused`
+                : gt`Loading the start of the conversation…`
+              : gt`${{ query }}: ${{ current: selectedIndex + 1 }}/${{ total: matches.length }} matches${select(
                   {
-                    query,
-                    current: selectedIndex + 1,
-                    total: matches.length,
                     history: historyPaused
                       ? "paused"
                       : searchingHistory && loadEarlier && !historyError
                         ? "searching"
                         : "other",
-                    unavailable: historyError ? "yes" : "no",
                   },
-                )}
+                  {
+                    paused: " · earlier messages not searched yet",
+                    searching: " · searching earlier messages…",
+                    other: "",
+                  },
+                )}${select(
+                  { unavailable: historyError ? "yes" : "no" },
+                  { yes: " · history unavailable; results are incomplete", no: "", other: "" },
+                )}`}
           </span>
           {historyPaused && !historyError && (
             <button onClick={() => setHistoryBudget(HISTORY_PAGE_BATCH)}>
@@ -222,7 +225,7 @@ export function VimTimeline({
             </button>
           )}
           <button
-            aria-label={gt("Close conversation search")}
+            aria-label={gt`Close conversation search`}
             onClick={() => {
               setQuery("");
               setSearchingHistory(false);

@@ -25,6 +25,7 @@ import {
   pullRequestReactionName,
   pullRequestReactionTooltip,
   pullRequestReactionsSignature,
+  retainPendingPullRequestReactions,
 } from "@t3tools/client-runtime/pull-request-reactions";
 
 const PILL_CLASS =
@@ -57,7 +58,11 @@ export function ReactionBar({
   }>({ signature: "", values: EMPTY_PENDING });
 
   const signature = pullRequestReactionsSignature(reactions);
-  const values = pending.signature === signature ? pending.values : EMPTY_PENDING;
+  let values = pending.values;
+  if (pending.signature !== signature && values.size > 0) {
+    values = retainPendingPullRequestReactions(reactions, values);
+    setPending({ signature, values });
+  }
   const shown = applyPendingPullRequestReactions(reactions, values);
 
   const current = { canReact, canReactNow, onReact, signature, values };
@@ -74,13 +79,15 @@ export function ReactionBar({
       signature: target.signature,
       values: new Map([...target.values, [content, entry]]),
     });
-    if (await target.onReact(content, reacted)) return;
+    const saved = await target.onReact(content, reacted);
     setPending((current) => {
       if (current.values.get(content) !== entry) return current;
       const next = new Map(current.values);
-      next.delete(content);
+      if (saved) next.set(content, { ...entry, saved });
+      else next.delete(content);
       return { signature: current.signature, values: next };
     });
+    if (saved) return;
     toastManager.add({ type: "error", title: m(msg("The reaction could not be saved")) });
   };
 
@@ -95,11 +102,9 @@ export function ReactionBar({
             <button
               type="button"
               aria-pressed={reaction.viewerHasReacted}
-              aria-label={gt("{reaction}, {count}", {
-                reaction: pullRequestReactionName(reaction.content, messages),
-                count: reaction.count,
-                $context: "reaction button: reaction name and how many people used it",
-              })}
+              aria-label={gt({
+                context: "reaction button: reaction name and how many people used it",
+              })`${{ reaction: pullRequestReactionName(reaction.content, messages) }}, ${{ count: reaction.count }}`}
               disabled={!canReact}
               className={cn(
                 PILL_CLASS,
@@ -124,7 +129,7 @@ export function ReactionBar({
             render={
               <button
                 type="button"
-                aria-label={gt("Add a reaction")}
+                aria-label={gt`Add a reaction`}
                 className={cn(
                   PILL_CLASS,
                   "border-border/70 px-1.5 text-muted-foreground hover:border-primary/60 hover:text-foreground",

@@ -112,7 +112,7 @@ export function DiffCommentAnnotation({
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={gt("Edit comment")}
+                aria-label={gt`Edit comment`}
                 onClick={() => setEditText(text)}
               >
                 <Pencil className="size-3" />
@@ -122,7 +122,7 @@ export function DiffCommentAnnotation({
               <Button
                 variant="ghost-muted"
                 size="icon-xs"
-                aria-label={gt("Delete comment")}
+                aria-label={gt`Delete comment`}
                 onClick={onDelete}
               >
                 <Trash2 className="size-3" />
@@ -172,10 +172,8 @@ export function DiffCommentAnnotation({
         size="sm"
         value={displayedText}
         dir={textDirection(displayedText)}
-        placeholder={placeholder ?? gt("Add a comment…")}
-        aria-label={gt("Comment on lines {rangeLabel}", {
-          rangeLabel: reviewCommentRangeText(rangeLabel, messages),
-        })}
+        placeholder={placeholder ?? gt`Add a comment…`}
+        aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
         onValueChange={editing ? setEditText : (onTextChange ?? setLocalDraftText)}
         onFocus={(event) => {
           const end = event.currentTarget.value.length;
@@ -227,9 +225,7 @@ export function DiffCommentAnnotation({
           disabled={speech?.preparing || pending || (!speech?.blocksSubmission && !trimmedText)}
           onClick={() => submit(speech, saveComment)}
         >
-          {editing
-            ? gt("Save")
-            : (submitLabel ?? gt("Comment", { $context: "verb, submit button" }))}
+          {editing ? gt`Save` : (submitLabel ?? gt({ context: "verb, submit button" })`Comment`)}
         </Button>
       </div>
     </div>

@@ -29,9 +29,10 @@ vi.hoisted(() => {
 });
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
+  const sourceGT = await (await import("gt-react/testing")).getGT();
   return {
     ...actual,
-    useGT: () => actual.gtFallback,
+    useGT: () => sourceGT,
     useMessages: () => actual.mFallback,
   };
 });

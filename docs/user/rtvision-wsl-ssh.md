@@ -37,7 +37,7 @@ ssh user@example.com
 
 A named host in `~/.ssh/config` can also be used:
 
-```sshconfig
+```ssh-config
 Host work-server
     HostName example.com
     User your-remote-user
