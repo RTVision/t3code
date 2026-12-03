@@ -18,12 +18,12 @@ export function VimSettingsPanel() {
   const save = (update: (current: VimSettings) => VimSettings) => {
     void persistClientSettingsUpdate((current) => ({ ...current, vim: update(current.vim) })).catch(
       () => {
-        toastManager.add({ type: "error", title: gt("Could not save Vim preferences") });
+        toastManager.add({ type: "error", title: gt`Could not save Vim preferences` });
       },
     );
   };
   return (
-    <section className="space-y-4 rounded-lg border p-4" aria-label={gt("Vim navigation")}>
+    <section className="space-y-4 rounded-lg border p-4" aria-label={gt`Vim navigation`}>
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-sm font-medium">
@@ -38,7 +38,7 @@ export function VimSettingsPanel() {
         <Switch
           checked={settings.enabled}
           onCheckedChange={(enabled) => save((current) => ({ ...current, enabled }))}
-          aria-label={gt("Enable Vim navigation")}
+          aria-label={gt`Enable Vim navigation`}
         />
       </div>
       <details>
@@ -56,8 +56,8 @@ export function VimSettingsPanel() {
           {(["guideDelayMs", "sequenceTimeoutMs"] as const).map((key) => (
             <label key={key} className="flex items-center justify-between gap-2 text-xs">
               {key === "guideDelayMs"
-                ? gt("Guide delay, milliseconds")
-                : gt("Sequence timeout, milliseconds")}
+                ? gt`Guide delay, milliseconds`
+                : gt`Sequence timeout, milliseconds`}
               <input
                 className="w-24 rounded border px-2 py-1"
                 type="number"
@@ -95,8 +95,8 @@ export function VimSettingsPanel() {
             </T>
           </p>
           <input
-            aria-label={gt("Filter Vim shortcuts")}
-            placeholder={gt("Filter Vim shortcuts")}
+            aria-label={gt`Filter Vim shortcuts`}
+            placeholder={gt`Filter Vim shortcuts`}
             className="w-full rounded border px-2 py-1 text-sm"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -224,7 +224,7 @@ function BindingEditor({
       ))}
       {legacyLabels.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          {gt("Overrides {commands} in the selected modes.", { commands: legacyLabels.join(", ") })}
+          {gt`Overrides ${{ commands: legacyLabels.join(", ") }} in the selected modes.`}
         </p>
       )}
     </form>

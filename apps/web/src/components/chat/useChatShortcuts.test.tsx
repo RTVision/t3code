@@ -16,7 +16,6 @@ vi.mock("../../lib/terminalCloseShortcut", () => ({
   preventTerminalCloseShortcut: () => false,
 }));
 vi.mock("../../lib/terminalFocus", () => ({ getTerminalFocusOwner: () => null }));
-vi.mock("./composerFocusRedirect", () => ({ shouldTypeToFocusComposer: () => true }));
 
 let renderer: ReactTestRenderer | null = null;
 function Surface({ input }: { input: ChatShortcutsInput }) {
@@ -58,7 +57,7 @@ beforeEach(() => {
   state.vim = true;
 
   vi.stubGlobal("window", new EventTarget());
-  vi.stubGlobal("document", { activeElement: null });
+  vi.stubGlobal("document", { activeElement: null, querySelector: () => null });
   vi.stubGlobal("Element", class extends EventTarget {});
 });
 afterEach(async () => {

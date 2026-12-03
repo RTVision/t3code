@@ -1,5 +1,4 @@
-import { msg, mFallback } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { msg, mFallback, type M } from "gt-i18n";
 import type { ServerLowDiskSpace } from "@t3tools/contracts";
 
 const GIGABYTE = 1024 ** 3;
@@ -10,16 +9,9 @@ function formatGigabytes(bytes: number): string {
 }
 
 /** Shared wording for the low-disk warning so web and mobile say the same thing. */
-export function describeLowDiskSpace(
-  report: ServerLowDiskSpace,
-  resolve: MFunctionType = mFallback,
-): string {
+export function describeLowDiskSpace(report: ServerLowDiskSpace, resolve: M = mFallback): string {
   const percent = Math.max(0, Math.floor((report.availableBytes / report.totalBytes) * 100));
   return resolve(
-    msg("{free} free ({percent}%) on {path}. T3 Code stops working when the disk fills.", {
-      free: formatGigabytes(report.availableBytes),
-      percent,
-      path: report.path,
-    }),
+    msg`${{ free: formatGigabytes(report.availableBytes) }} free (${{ percent }}%) on ${{ path: report.path }}. T3 Code stops working when the disk fills.`,
   );
 }

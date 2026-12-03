@@ -343,10 +343,10 @@ export function VimNavigation({ isOnSettings }: { isOnSettings: boolean }) {
       {shown.length > 0 && (
         <div
           className="absolute bottom-full left-0 z-50 max-h-[min(18rem,60dvh)] w-max max-w-full overflow-auto rounded-t border bg-popover p-3 shadow"
-          aria-label={gt("Vim shortcuts")}
+          aria-label={gt`Vim shortcuts`}
         >
           <p className="mb-2 text-muted-foreground">
-            {help ? gt("Press Esc to close.") : gt("Choose a shortcut or press Esc to cancel.")}
+            {help ? gt`Press Esc to close.` : gt`Choose a shortcut or press Esc to cancel.`}
           </p>
           {shown
             .filter((binding) => binding.keys.length > 0 && binding.modes.includes(mode))

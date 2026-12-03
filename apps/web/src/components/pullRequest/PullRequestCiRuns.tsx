@@ -67,7 +67,7 @@ function CiJobs({
               size="xs"
               variant="ghost"
               disabled={disabled || query.isPending}
-              title={gt("Rerun this job and dependent jobs")}
+              title={gt`Rerun this job and dependent jobs`}
               onClick={() => onRerun({ kind: "job", jobId: job.id })}
             >
               <T>Rerun</T>
@@ -120,10 +120,10 @@ function CiRunRow({
     if (result._tag === "Failure")
       toastManager.add({
         type: "error",
-        title: gt("Unable to rerun CI"),
+        title: gt`Unable to rerun CI`,
         description: readableFailure(
           squashAtomCommandFailure(result),
-          gt("The host refused the rerun."),
+          gt`The host refused the rerun.`,
         ),
       });
   };
@@ -152,9 +152,9 @@ function CiRunRow({
       <div className="flex flex-wrap items-center gap-1 text-xs">
         <span role="status" className="mr-auto text-muted-foreground">
           {pending
-            ? gt("Requesting rerun…")
+            ? gt`Requesting rerun…`
             : requested
-              ? gt("Rerun requested")
+              ? gt`Rerun requested`
               : pullRequestCheckStatusLabel(run)}
         </span>
         {run.rerunModes.map((kind) => (
@@ -165,7 +165,7 @@ function CiRunRow({
             disabled={disabled || pending || requested || !canRerun}
             onClick={() => void submit({ kind })}
           >
-            {kind === "failed" ? gt("Rerun failed") : gt("Rerun all")}
+            {kind === "failed" ? gt`Rerun failed` : gt`Rerun all`}
           </Button>
         ))}
       </div>
@@ -200,7 +200,7 @@ export function PullRequestCiRuns({
   const open = useOpenLink(threadRef);
   const openLink = (url: string) => {
     void open(url).catch(() =>
-      toastManager.add({ type: "error", title: gt("Unable to open CI details") }),
+      toastManager.add({ type: "error", title: gt`Unable to open CI details` }),
     );
   };
   return (

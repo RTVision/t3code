@@ -89,3 +89,20 @@ it("writes and notifies only once when many consumers migrate the same preferenc
   expect(dispatch).toHaveBeenCalledTimes(1);
   expect(current).toBe("vscode");
 });
+
+it("keeps the default when preference storage is unavailable", async () => {
+  const storageError = new Error("Preference storage unavailable");
+  using _read = vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
+    throw storageError;
+  });
+  using write = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
+    throw storageError;
+  });
+  using _log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+  await renderConsumers(1);
+  expect(current).toBe("default");
+  await act(() => setValue("neovim"));
+  expect(write).toHaveBeenCalledOnce();
+  expect(current).toBe("default");
+});

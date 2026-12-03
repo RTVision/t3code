@@ -14,7 +14,7 @@ export function LowDiskSpaceBanner(props: {
   const gt = useGT();
   const messages = useMessages();
   const critical = props.report.level === "critical";
-  const where = props.environmentLabel ?? gt("server");
+  const where = props.environmentLabel ?? gt`server`;
   return (
     <View
       accessibilityRole="alert"
@@ -31,8 +31,8 @@ export function LowDiskSpaceBanner(props: {
         numberOfLines={1}
       >
         {critical
-          ? gt("Disk almost full on {environment}", { environment: where })
-          : gt("Low disk space on {environment}", { environment: where })}
+          ? gt`Disk almost full on ${{ environment: where }}`
+          : gt`Low disk space on ${{ environment: where }}`}
       </Text>
       <Text
         className={cn(

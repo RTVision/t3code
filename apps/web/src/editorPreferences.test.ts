@@ -3,6 +3,7 @@ import {
   AuthTerminalOperateScope,
   EnvironmentAuthorizationError,
   EnvironmentId,
+  type EditorId,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
@@ -12,8 +13,8 @@ const state = vi.hoisted(() => ({
   allowed: new Set<string>(),
   terminalAllowed: new Set<string>(),
   choice: null as { kind: "gui"; editor: "cursor" } | { kind: "terminal"; editor: "neovim" } | null,
+  legacyEditor: null as EditorId | null,
   run: vi.fn(),
-  getPreference: vi.fn(),
   setPreference: vi.fn(),
 }));
 
@@ -24,10 +25,15 @@ vi.mock("react", async (importOriginal) => ({
   useEffect: vi.fn(),
 }));
 vi.mock("./editorPreferenceStorage", () => ({
-  useEditorPreference: (key: string, fallback: unknown) => [
-    key === "t3code:editor-choice:v1" ? state.choice : fallback,
-    state.setPreference,
-  ],
+  useEditorPreference: (key: string, fallback: unknown) => {
+    const stored =
+      key === "t3code:last-editor"
+        ? state.legacyEditor
+        : key === "t3code:editor-choice:v1"
+          ? state.choice
+          : fallback;
+    return [stored, state.setPreference];
+  },
 }));
 vi.mock("./terminalEditors", () => ({
   useTerminalEditor: () => ({
@@ -59,11 +65,6 @@ vi.mock("./state/session", () => ({
       ? state.allowed.has(environmentId)
       : scope === AuthTerminalOperateScope && state.terminalAllowed.has(environmentId),
 }));
-vi.mock("./hooks/useLocalStorage", () => ({
-  getLocalStorageItem: state.getPreference,
-  setLocalStorageItem: state.setPreference,
-  useLocalStorage: vi.fn(),
-}));
 
 import { useEditorDispatch, useOpenInPreferredEditor } from "./editorPreferences";
 
@@ -74,8 +75,8 @@ beforeEach(() => {
   state.allowed.clear();
   state.terminalAllowed.clear();
   state.choice = null;
+  state.legacyEditor = null;
   state.run.mockReset().mockResolvedValue(AsyncResult.success(undefined));
-  state.getPreference.mockReset().mockReturnValue(null);
   state.setPreference.mockReset();
 });
 
@@ -88,7 +89,6 @@ it("does not use another environment's grant or change preferences when denied",
   expect(error).toBeInstanceOf(EnvironmentAuthorizationError);
   expect(error).toMatchObject({ requiredScope: AuthOrchestrationOperateScope });
   expect(state.run).not.toHaveBeenCalled();
-  expect(state.getPreference).not.toHaveBeenCalled();
   expect(state.setPreference).not.toHaveBeenCalled();
 });
 
@@ -169,27 +169,6 @@ it("does not apply file-manager reveal semantics to a code editor", async () => 
   });
 });
 
-it.each(["read", "write"] as const)(
-  "opens an available editor when its preference %s fails",
-  async (operation) => {
-    state.allowed.add(secondary);
-    const preference = operation === "read" ? state.getPreference : state.setPreference;
-    preference.mockImplementationOnce(() => {
-      throw new Error("Preference storage unavailable");
-    });
-    using _warnings = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const open = useOpenInPreferredEditor(secondary, ["vscode"]);
-    await expect(open("/work/readme.md:5")).resolves.toMatchObject({
-      _tag: "Success",
-      value: "vscode",
-    });
-    expect(state.run).toHaveBeenCalledExactlyOnceWith({
-      environmentId: secondary,
-      input: { cwd: "/work/readme.md:5", editor: "vscode" },
-    });
-  },
-);
-
 it.each([
   ["file:///work/read%20me.md", "/work/read me.md", {}],
   [
@@ -211,3 +190,26 @@ it.each([
     });
   },
 );
+
+it("keeps an existing editor as the default when Devin is installed", async () => {
+  state.allowed.add(secondary);
+  const open = useOpenInPreferredEditor(secondary, ["devin", "webstorm", "file-manager"]);
+  expect(await open("/work")).toMatchObject({ _tag: "Success", value: "webstorm" });
+});
+
+it("keeps the file manager default until Devin is selected", async () => {
+  state.allowed.add(secondary);
+  const open = useOpenInPreferredEditor(secondary, ["devin", "file-manager"]);
+  expect(await open("/work")).toMatchObject({ _tag: "Success", value: "file-manager" });
+});
+
+it("opens a saved Devin preference", async () => {
+  state.allowed.add(secondary);
+  state.legacyEditor = "devin";
+  const open = useOpenInPreferredEditor(secondary, ["devin", "vscode", "file-manager"]);
+  expect(await open("/work")).toMatchObject({ _tag: "Success", value: "devin" });
+  expect(state.run).toHaveBeenCalledExactlyOnceWith({
+    environmentId: secondary,
+    input: { cwd: "/work", editor: "devin" },
+  });
+});

@@ -57,7 +57,7 @@ export function EditorsSettingsPanel() {
       await bridge({ connection, terminal, executableOverride: override || null });
       await state.terminal.refresh(true);
     } catch (error) {
-      setError(error instanceof Error ? error.message : gt("Could not save editor settings."));
+      setError(error instanceof Error ? error.message : gt`Could not save editor settings.`);
     }
     setSaving(false);
   };
@@ -77,7 +77,7 @@ export function EditorsSettingsPanel() {
       <label className="block space-y-2 text-sm">
         <T>Environment</T>
         <select
-          aria-label={gt("Editor environment")}
+          aria-label={gt`Editor environment`}
           className="block w-full rounded-md border bg-background p-2"
           value={environmentId ?? ""}
           onChange={(event) => setSelectedEnvironment(event.target.value)}
@@ -92,7 +92,7 @@ export function EditorsSettingsPanel() {
       <label className="block space-y-2 text-sm">
         <T>Preferred editor</T>
         <select
-          aria-label={gt("Preferred editor")}
+          aria-label={gt`Preferred editor`}
           className="block w-full rounded-md border bg-background p-2"
           value={preferred}
           onChange={(event) => {
@@ -124,7 +124,7 @@ export function EditorsSettingsPanel() {
       <Button variant="outline" size="sm" onClick={() => state.select(null)}>
         <T>Use default editor</T>
       </Button>
-      <section className="space-y-4 border-t pt-5" aria-label={gt("Terminal editor settings")}>
+      <section className="space-y-4 border-t pt-5" aria-label={gt`Terminal editor settings`}>
         <div>
           <h2 className="font-medium">
             <T>Neovim (Terminal)</T>
@@ -147,7 +147,7 @@ export function EditorsSettingsPanel() {
         <label className="block space-y-2 text-sm">
           <T>Terminal on this desktop</T>
           <select
-            aria-label={gt("Terminal")}
+            aria-label={gt`Terminal`}
             className="block w-full rounded-md border bg-background p-2"
             value={terminal}
             onChange={(event) =>
@@ -177,10 +177,10 @@ export function EditorsSettingsPanel() {
         <label className="block space-y-2 text-sm">
           <T>Neovim executable in this environment (optional)</T>
           <Input
-            aria-label={gt("Neovim executable")}
+            aria-label={gt`Neovim executable`}
             value={override}
             onChange={(event) => edit({ override: event.target.value })}
-            placeholder={gt("Absolute path; leave empty to detect automatically")}
+            placeholder={gt`Absolute path; leave empty to detect automatically`}
             disabled={!window.desktopBridge?.setTerminalEditorSettings}
           />
         </label>

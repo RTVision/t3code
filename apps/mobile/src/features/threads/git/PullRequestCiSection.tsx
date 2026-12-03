@@ -82,7 +82,7 @@ function Jobs({
           </View>
           {job.canRerun && (
             <Action
-              label={gt("Rerun job")}
+              label={gt`Rerun job`}
               disabled={disabled || query.isPending}
               onPress={() => onRerun({ kind: "job", jobId: job.id })}
             />
@@ -130,8 +130,8 @@ function Run({
     if (result._tag === "Failure") {
       const error = squashAtomCommandFailure(result);
       Dialog.alert(
-        gt("Unable to rerun CI"),
-        error instanceof Error ? error.message : gt("The host refused the rerun."),
+        gt`Unable to rerun CI`,
+        error instanceof Error ? error.message : gt`The host refused the rerun.`,
       );
     }
   };
@@ -146,14 +146,14 @@ function Run({
         <Text className="font-t3-bold text-foreground">{run.name}</Text>
       </Pressable>
       <Text accessibilityLiveRegion="polite" className="text-xs text-muted-foreground">
-        {pending ? gt("Requesting rerun…") : requested ? gt("Rerun requested") : run.status}
+        {pending ? gt`Requesting rerun…` : requested ? gt`Rerun requested` : run.status}
       </Text>
       <View className="flex-row flex-wrap">
-        {run.url && <Action label={gt("Open run")} onPress={() => open(run.url!)} />}
+        {run.url && <Action label={gt`Open run`} onPress={() => open(run.url!)} />}
         {run.rerunModes.map((kind) => (
           <Action
             key={kind}
-            label={kind === "all" ? gt("Rerun all") : gt("Rerun failed")}
+            label={kind === "all" ? gt`Rerun all` : gt`Rerun failed`}
             disabled={disabled || pending || requested || !canRerun}
             onPress={() => void submit({ kind })}
           />
@@ -186,7 +186,7 @@ function Runs({
   return (
     <View className="gap-2">
       <Action
-        label={gt("Refresh CI")}
+        label={gt`Refresh CI`}
         disabled={query.isPending}
         onPress={() => {
           void invalidate({ environmentId, input: { reference } });

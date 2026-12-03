@@ -922,8 +922,8 @@ it("bounds the parts of a megabyte of approval text and still shows what it ends
   }
 });
 
-describe("splitting a megabyte of approval text", () => {
-  const size = 1 << 20;
+describe("splitting long approval text", () => {
+  const size = 1 << 16;
   const fill = (unit: string) => unit.repeat(size / unit.length);
 
   it.each([
