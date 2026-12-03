@@ -27,6 +27,8 @@ export const LinuxLibc = Context.Reference<"gnu" | "musl">(
   "@t3tools/shared/HostProcess/LinuxLibc",
   {
     defaultValue: () => {
+      // Diagnostic reports can corrupt the heap while inspecting Windows workers (nodejs/node#67133).
+      if (process.platform !== "linux") return "musl";
       try {
         const report = process.report?.getReport() as
           | { header?: { glibcVersionRuntime?: unknown } }
