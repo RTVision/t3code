@@ -233,6 +233,10 @@ jobs:
         with:
           pattern: rtvision-resource-*
           path: resource-monitors
+      - name: Install gzip compressor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libdeflate-tools
       - name: Pack CLI with resource monitors
         shell: bash
         env:
@@ -248,8 +252,11 @@ jobs:
           node apps/server/scripts/cli.ts publish --pack-destination release-npm --verbose
           # The registry receives a base64-encoded tarball in the publish request.
           archive="release-npm/rtvision-t3-$VERSION.tgz"
-          gzip -dc "$archive" | gzip -9n > "$archive.tmp"
+          gzip -dc "$archive" > "$archive.tar"
+          libdeflate-gzip -12 -c "$archive.tar" > "$archive.tmp"
+          gzip -dc "$archive.tmp" | cmp - "$archive.tar"
           mv "$archive.tmp" "$archive"
+          rm "$archive.tar"
       - uses: actions/upload-artifact@v7
         with:
           name: rtvision-npm
