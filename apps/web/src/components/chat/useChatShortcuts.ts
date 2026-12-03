@@ -261,11 +261,11 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
     const unsubscribeCommand = embedded
       ? undefined
       : onAppCommand((event, command) => handleShortcut(event, command));
-    target.addEventListener("keydown", onKeyDownCapture, true);
+    window.addEventListener("keydown", onKeyDownCapture, true);
     target.addEventListener("keydown", onKeyDown);
     return () => {
       unsubscribeCommand?.();
-      target.removeEventListener("keydown", onKeyDownCapture, true);
+      window.removeEventListener("keydown", onKeyDownCapture, true);
       target.removeEventListener("keydown", onKeyDown);
       if (pane) {
         embeddedPanes.delete(pane);
