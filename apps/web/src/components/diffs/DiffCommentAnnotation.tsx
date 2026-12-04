@@ -1,6 +1,5 @@
-import { T, useGT, useMessages } from "gt-react";
-import { reviewCommentRangeText } from "~/lib/composerContextRecords";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { T, useGT, useMessages } from "gt-react";
 import { MessageCircle, Pencil, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -14,6 +13,8 @@ import {
   TextFieldSpeechControls,
   type TextFieldSpeech,
 } from "~/speech/useTextFieldSpeech";
+import { reviewCommentRangeText } from "~/lib/composerContextRecords";
+import { isMacPlatform } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 
 import { isCommentSubmitShortcut } from "./commentSubmitShortcut";
@@ -156,6 +157,8 @@ export function DiffCommentAnnotation({
     else finish(displayedText);
   };
 
+  const shortcut = `${isMacPlatform(navigator.platform) ? "⌘" : "Ctrl"} + Enter`;
+
   // Pierre hides native carets and selection; textarea comments need their own visible feedback.
   const renderDraft = (speech?: TextFieldSpeech) => (
     <div
@@ -163,6 +166,20 @@ export function DiffCommentAnnotation({
       className="px-3 py-2 font-sans text-foreground caret-foreground selection:bg-primary selection:text-primary-foreground"
       contentEditable={false}
       onPointerDown={(event) => event.stopPropagation()}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Escape" ||
+          event.defaultPrevented ||
+          !(event.target instanceof Node) ||
+          !event.currentTarget.contains(event.target)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        if (speech && speech.state.phase !== "idle") speech.cancel();
+        else cancel();
+      }}
     >
       <PullRequestMarkdownTextarea
         ref={textareaRef}
@@ -185,12 +202,6 @@ export function DiffCommentAnnotation({
             event.stopPropagation();
             return;
           }
-          if (event.key === "Escape") {
-            event.preventDefault();
-            event.stopPropagation();
-            if (speech && speech.state.phase !== "idle") speech.cancel();
-            else cancel();
-          }
           if (isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission)) {
             event.preventDefault();
             submit(speech, saveComment);
@@ -199,7 +210,7 @@ export function DiffCommentAnnotation({
       />
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         <span className="mr-auto text-3xs text-muted-foreground/70">
-          {editing ? <T>⌘/Ctrl Enter to save</T> : <T>⌘/Ctrl Enter to send</T>}
+          {editing ? <T>⌘/Ctrl Enter to save</T> : gt`${{ shortcut }} to send`}
         </span>
         {speech ? <TextFieldSpeechControls speech={speech} disabled={pending} /> : null}
         <Button variant="ghost-muted" size="xs" onClick={cancel}>

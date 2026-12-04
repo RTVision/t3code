@@ -122,7 +122,7 @@ export const make = Effect.gen(function* () {
         });
         return yield* AzureDevOpsChangeRequestTemplate.detect(
           cwd,
-          defaultRef.stdout.trim(),
+          defaultRef.stdout.replace(/\r?\n$/, ""),
           git.execute,
         );
       },

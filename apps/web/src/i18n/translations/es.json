@@ -297,14 +297,6 @@
   "961568ec31c542e9": [["first"], " y ", ["second"]],
   "ece098da718ddc46": [["first"], " y ", ["last"]],
   "4a6cef2560bb9a7d": [["first"], ", ", ["rest"]],
-  "c128b5c2f828a685": [
-    ["free"],
-    " free (",
-    ["percent"],
-    "%) on ",
-    ["path"],
-    ". T3 Code stops working when the disk fills."
-  ],
   "ecc6d3027eee509d": "Normal",
   "4d4fa2e9cff279f9": [["label"], " activado"],
   "c3ebf54d06929c29": [["label"], " desactivado"],
@@ -5755,8 +5747,8 @@
   "2e90146a23faa738": "Pregunta lo que quieras. @ archivos, $ skills, / comandos",
   "33d049d4935616a6": "Menú contextual",
   "e692e031f82cd6d3": "Editor",
-  "e24e37b097fc521a": ["Abrir en ", ["editor"]],
   "9cabf6351248fa9d": "Abrir en el editor",
+  "e24e37b097fc521a": ["Abrir en ", ["editor"]],
   "5649bccf3f4872ad": [
     "No se puede abrir ",
     ["targetPath"],
@@ -5928,10 +5920,6 @@
   "e3da1d6d6694b748": "Agrupar por repositorio",
   "36831bc0db6942ef": "Agrupar por ruta del repositorio",
   "8d8e2265dc1a2795": "Mantener separados",
-  "77078e538d0e62cc": "Checking Neovim…",
-  "ee6c7830e30f9107": "Connect the environment to check Neovim.",
-  "6aa7231b3e297895": "Neovim (Terminal) requires a desktop app with terminal editor support.",
-  "04bfb349f6026af3": "Could not check Neovim.",
   "9540ac14fc2ed0ee": "Personalizado (compatible con OpenAI)",
   "ad2f325760285323": [
     "El color de \"",
@@ -6393,7 +6381,6 @@
     ]
   ],
   "e45dcf348dd8213e": "Esta conexión no puede cambiar hilos.",
-  "4cf9f622f256004d": "Falta la carpeta de trabajo",
   "4a57287a5c4bd4c6": "Preparando la máquina",
   "0d6d366bbbfd7ebe": "Volviendo atrás en la conversación",
   "5fe8a6634a3529f6": "Enviando comentarios",
@@ -6478,9 +6465,6 @@
   "e4bcec8832791e02": "No se pudo abrir el proyecto",
   "2ec3448d40aa5a90": "No se puede añadir el proyecto",
   "5082405bb2a3d920": "Esta conexión no puede añadir proyectos.",
-  "fcd156036dc2d6e9": "No se pudo cambiar el espacio de trabajo.",
-  "a4c53bf5d0a7ed47": "Carpeta del proyecto actualizada",
-  "89b07083f1587c13": "Espacio de trabajo del hilo actualizado",
   "e6aeb62f76f62ea7": "Nombre del repositorio incompleto",
   "981cff7e9d5799b3": "Falló la búsqueda del repositorio",
   "24f2dbfdf9fed41a": "Clonación no disponible",
@@ -6493,8 +6477,6 @@
   "ad9786acbc987855": "Crear repositorio privado",
   "6e384a750c45e36f": ["Crear repositorio privado en ", ["host"]],
   "8fba2e6a4e322633": ["Tu cuenta de ", ["host"]],
-  "e7bd97e7e42f893c": "Elegir una carpeta de trabajo",
-  "39db243430e8a76e": "Usar esta carpeta",
   "afeb64b247fd2852": "Crear y clonar",
   "5af4328e261126f1": "Clonar",
   "81afb4e119ef782b": "Crear y añadir",
@@ -6505,7 +6487,6 @@
   "e830dd7964291ac8": "Actualiza el servidor para activarla.",
   "e42d269c5e4530d6": "No se puede ejecutar el comando",
   "e0e454ea066773e1": "Se produjo un error inesperado.",
-  "58dcadb35e8e5fce": "Elige una carpeta en el equipo del hilo.",
   "cf90179b9f9ca510": "No se pudo añadir el proyecto de WSL",
   "8d2f1c8737f1706f": "Inicia el backend de WSL correspondiente y vuelve a elegir la carpeta.",
   "8d74df14454ea6d5": "Elige una carpeta del entorno en el que se clona el repositorio.",
@@ -6513,7 +6494,6 @@
   "50438f6f8c6a1bfd": "Crear",
   "034129c5fe38c1ab": ["Crear (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
-  "3d7f0127e2fee356": "Guardando…",
   "3de978c3bdd21ee5": "Clonando",
   "a43f59dc4c63b58f": "Alternar",
   "31b2ff2fd55d999b": "Seleccionar",
@@ -6530,12 +6510,12 @@
     "Nuevo hilo en",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "dbc0288da29ce1d4": "Buscando mensajes…",
@@ -7123,16 +7103,16 @@
   "363b9991fa23d36b": [
     "Omite la instalación si ya tienes ",
     {
-      "c": "t3",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "t3"
     },
     ". Si no se encuentra",
     " ",
     {
-      "c": "t3",
+      "t": "code",
       "i": 2,
-      "t": "code"
+      "c": "t3"
     },
     " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
   ],
@@ -7738,12 +7718,12 @@
     " no está instalado en",
     " ",
     {
+      "t": "span",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "span"
+      }
     },
     ", así que las solicitudes de aquí usan tu propio inicio de sesión de GitHub y su límite de frecuencia más bajo."
   ],
@@ -7759,6 +7739,22 @@
   "1f5e04895bb5ed00": ["Hilo, ", ["title"]],
   "06bdcfa05cbfd906": "Elige un hilo",
   "113f80410a1d881b": "Buscar hilos o proyectos...",
+  "06a8cac168bb5f7d": [
+    "No hay hilos activos en ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Los hilos de otros entornos no se pueden vincular aquí."
+  ],
+  "250b26e22ab65d29": [
+    "No se encontraron hilos activos que coincidan con la búsqueda en ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Los hilos de otros entornos no se pueden vincular aquí."
+  ],
   "2f664754d005d9a7": "No se encontraron hilos activos.",
   "6095e59daf8ac2d6": "Vinculado",
   "957f597e50409e51": "Hilo completado",
@@ -8165,9 +8161,9 @@
     },
     " prepara los hilos en worktrees con sus propios comandos de ",
     {
-      "c": "t3.json",
+      "t": "code",
       "i": 2,
-      "t": "code"
+      "c": "t3.json"
     },
     ". Se ejecutan en la máquina de este entorno con tus permisos, fuera de cualquier sandbox de agente. Se te volverá a preguntar cada vez que cambie su texto."
   ],
@@ -8270,8 +8266,6 @@
     ". Revisa el canal de actualizaciones en Ajustes para terminar el cambio."
   ],
   "da7dbb06eb0521bc": "Actualizado",
-  "1d45e88138b4a837": "Actualización lista para descargar",
-  "f44a122983fb1952": "Actualización lista para instalar",
   "3ac5c5f3a546423a": [
     "¿Instalar la actualización ",
     ["version"],
@@ -8317,9 +8311,9 @@
   "86f71ac04d41f95e": [
     "Pulsa un atajo. Usa ",
     {
-      "c": "Backspace",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "Backspace"
     },
     " para borrarlo. Los atajos se aplican a todo el entorno. Los proyectos que usan la misma acción comparten su atajo."
   ],
@@ -8358,7 +8352,6 @@
   "3c857a9759c68dc6": "Regenerando…",
   "a63790d180d14271": "Regenerar título",
   "9d28d58651b90271": "Marcar como no leído",
-  "37217296b2d03faf": "Mover a un proyecto…",
   "73b1134b02efda15": "Continuar en otra máquina…",
   "c3f232dde5df8094": "Mostrar todos los proyectos",
   "67e4f470a455ad23": ["Filtrar por ", ["project"]],
@@ -8920,57 +8913,6 @@
   "516ba3b741c07f77": "Datos de inicio de terminal no válidos",
   "49413c094f376c9d": "Este entorno no pudo informar del uso.",
   "78a3c5c5e2ef4710": "Esta conexión no puede cambiar hilos ni proyectos.",
-  "b2e33ac7b1171176": "Vim shortcuts",
-  "832645fa8d8d06ab": "Press Esc to close.",
-  "1b68463a8288d515": "Choose a shortcut or press Esc to cancel.",
-  "0b4bcb5486c7de76": "Cerrar ayuda",
-  "c95b11dfa1091d36": "Could not save Vim preferences",
-  "f5fe70a93e20f4ae": "Vim navigation",
-  "b096f99fa2992387": "Enable Vim navigation",
-  "e49becdfbfb68798": "Guide delay, milliseconds",
-  "c329522e4e9e7f74": "Sequence timeout, milliseconds",
-  "a2379f0ccbc7812e": "Filter Vim shortcuts",
-  "91bd64cf12286f3f": ["Overrides ", ["commands"], " in the selected modes."],
-  "3272e4d15689de0e": "Navegación Vim",
-  "1e37b3ac3ed41ce2": "Se guarda en este cliente para todos los entornos conectados. La edición de instrucciones no cambia.",
-  "11218e4bf45dd175": "Personalizar atajos de Vim",
-  "8f014c95fd86c768": "Mostrar guía de teclas pendientes",
-  "760ac430ec9198ff": "La guía permanece abierta hasta que elijas un comando o canceles. El tiempo límite de secuencia se aplica a los recuentos y atajos sin guía.",
-  "66debabfadaee722": "Separa las pulsaciones con espacios y las alternativas con comas. Usa mayúsculas para Mayús, como G. Las teclas vacías desactivan un comando. Vim tiene prioridad sobre los atajos normales solo en los modos seleccionados.",
-  "64a09a56559b0ece": "Restablecer valores predeterminados de Vim",
-  "6d49999f19231b80": "Restablecer",
-  "6fc6d771153bc891": "Search conversation",
-  "8295d947d25514f8": "Search conversation; Enter to search, Esc to cancel",
-  "fdb7dbb6607d8601": "Earlier history loading paused",
-  "d90d7483764bcf7e": "Loading the start of the conversation…",
-  "a98d3b41b09e918d": [
-    ["query"],
-    ": ",
-    ["current"],
-    "/",
-    ["total"],
-    " matches",
-    [
-      "history",
-      "select",
-      {
-        "other": "",
-        "paused": " · earlier messages not searched yet",
-        "searching": " · searching earlier messages…"
-      }
-    ],
-    [
-      "unavailable",
-      "select",
-      {
-        "no": "",
-        "other": "",
-        "yes": " · history unavailable; results are incomplete"
-      }
-    ]
-  ],
-  "1fee660d961cf3c1": "Close conversation search",
-  "decfd9f93a94adef": "Cargar más historial",
   "6299380f954608f7": "No se pudo acceder a este entorno. Vuelve a intentarlo.",
   "697606d455431465": "Este enlace de inicio de sesión está incompleto",
   "f3232d0fa98c4014": "Cierra esta página y vuelve a iniciar sesión desde tu agente.",
@@ -9003,12 +8945,12 @@
     "Este agente quiere usar los hilos de todos los proyectos de",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     " ",
     "(",
@@ -9022,12 +8964,12 @@
     "Este agente quiere usar los hilos de todos los proyectos de",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     "."
   ],
@@ -9039,9 +8981,9 @@
     },
     " ",
     {
-      "c": "· nombre definido por la app",
+      "t": "span",
       "i": 2,
-      "t": "span"
+      "c": "· nombre definido por la app"
     }
   ],
   "47d3ba1a39016131": "El acceso se concede a",
@@ -9051,9 +8993,9 @@
       "v": "v"
     },
     {
-      "c": [" ", "en el ordenador que abrió esta página"],
+      "t": "span",
       "i": 2,
-      "t": "span"
+      "c": [" ", "en el ordenador que abrió esta página"]
     }
   ],
   "d45fa27e38818ed1": [
@@ -9062,9 +9004,9 @@
       "v": "v"
     },
     {
-      "c": [" ", "· quien lo ejecute obtiene este acceso"],
+      "t": "span",
       "i": 2,
-      "t": "span"
+      "c": [" ", "· quien lo ejecute obtiene este acceso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
@@ -9073,9 +9015,9 @@
     "Obtén uno en Usar T3 Code en otra app (MCP), Ajustes → Compartir y acceso, o con",
     " ",
     {
-      "c": "t3 auth pairing create",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "t3 auth pairing create"
     },
     " en esta máquina."
   ],
@@ -9113,12 +9055,12 @@
     "Host:",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "ff5f1c260e87ecde": "Comprueba que se puede acceder al backend desde este navegador, que admite CORS para clientes alojados y que se sirve por HTTPS cuando abres esta página desde HTTPS.",
@@ -9275,12 +9217,12 @@
     "¿Cambiar a",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     "?"
   ],
@@ -9886,8 +9828,8 @@
       "v": "v"
     },
     {
-      "i": 3,
-      "t": "ArrowRightIcon"
+      "t": "ArrowRightIcon",
+      "i": 3
     },
     {
       "i": 4,
@@ -9902,8 +9844,8 @@
       "v": "v"
     },
     {
-      "i": 2,
-      "t": "ArrowRightIcon"
+      "t": "ArrowRightIcon",
+      "i": 2
     },
     {
       "i": 3,
@@ -9961,8 +9903,6 @@
   "893bb44a7b9c9094": "Actualizar",
   "9c1ae7fa9c9b2d0d": "No se muestran los pasos anteriores.",
   "19074843c7d134dc": "Aún no hay transcripción.",
-  "ac0e075534603a51": "Unable to open editor",
-  "e6a4804dd3daa25a": "The editor could not be opened.",
   "fa0f26ad5ff3153c": "Abrir",
   "e305f798ec528d2f": ["No hay ruta SSH a ", ["environment"]],
   "9ca43e8bca70373f": "No hay ruta SSH a esta máquina",
@@ -9971,12 +9911,9 @@
   "3b6694c08c9f2258": ["Se abre por SSH. Necesita tu clave en ", ["environment"]],
   "b0f02ddec2025ee5": "Se abre por SSH. Necesita tu clave en esta máquina",
   "8460977d313fdaef": "Abrir el archivo en el editor preferido",
-  "08a0961d90770ea1": "Elegir editor",
   "c301d61dac5c8752": ["Abierto en ", ["editor"]],
-  "2d18ad81facfa245": "Neovim (Terminal)",
-  "eb7f94ca75ae3649": "Volver a buscar Neovim",
+  "08a0961d90770ea1": "Elegir editor",
   "a034c6eed75c3256": "No se encontraron editores instalados",
-  "32e1fa52b24c152d": "Configuración del editor…",
   "264293d91243f251": [
     "Abrir en ",
     {
@@ -10024,21 +9961,21 @@
     "Introduce una ruta relativa a",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     "."
   ],
   "dcd203d82cc65b22": [
     "Introduce una ruta relativa a ",
     {
-      "c": "el espacio de trabajo",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "el espacio de trabajo"
     },
     "."
   ],
@@ -10220,9 +10157,9 @@
   ],
   "baec24b57be07732": [
     {
-      "c": "La rama cambió desde",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "La rama cambió desde"
     },
     {
       "i": 2,
@@ -10242,8 +10179,8 @@
   "4a98174d589dc462": [
     "próxima ",
     {
-      "i": 1,
-      "t": "ScheduledRelativeLabel"
+      "t": "ScheduledRelativeLabel",
+      "i": 1
     }
   ],
   "768f1e16f55ea307": "en pausa",
@@ -10651,20 +10588,6 @@
   ],
   "92347683e33e9f02": "Reenviar a este equipo, para cualquier app aquí",
   "3c7763243445b28d": "Detener servidor",
-  "98221e86b713e652": "Comprobando…",
-  "82bae19370780d87": "Volver a comprobar",
-  "16a8dea865f34121": "Proyecto de destino",
-  "0ee67c40e79362f8": "Falta la carpeta de trabajo",
-  "32cfc1bf9dd250a7": "Cambiar la carpeta del proyecto",
-  "23e7449cfd05fb45": "Elegir carpeta",
-  "9f7c800f44d9f94c": "Continuar sin proyecto",
-  "8c9cb890056dbc1b": "Mover el hilo a un proyecto",
-  "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
-  "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
-  "6837963e9a802a65": "Carpeta actual",
-  "cf13d3cec58613fb": "Sin proyecto",
-  "7ac4455553fe632a": "Continuar",
-  "dbdefddd97dbdbac": "Mover hilo",
   "2eb5dc55455e0d27": "(respuesta vacía)",
   "afe99176d9110617": "Bifurcar desde esta respuesta",
   "11fc20f20336b19a": "Responder a esta respuesta",
@@ -10745,82 +10668,82 @@
   "8fb2556815ae2a75": "Abrir el hilo del subagente",
   "d75cf9ecf4f0be12": [
     {
-      "c": "Leyó el hilo “",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "Leyó el hilo “"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "c": "”",
+      "t": "span",
       "i": 3,
-      "t": "span"
+      "c": "”"
     }
   ],
   "39195783757e5b70": [
     {
-      "c": "No se pudo leer el hilo “",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "No se pudo leer el hilo “"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "c": "”",
+      "t": "span",
       "i": 3,
-      "t": "span"
+      "c": "”"
     }
   ],
   "07270db046c8f717": [
     {
-      "c": "Se rechazó leer el hilo “",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "Se rechazó leer el hilo “"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "c": "”",
+      "t": "span",
       "i": 3,
-      "t": "span"
+      "c": "”"
     }
   ],
   "79ff2f619fc1b4c2": [
     {
-      "c": "Se dejó de leer el hilo “",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "Se dejó de leer el hilo “"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "c": "”",
+      "t": "span",
       "i": 3,
-      "t": "span"
+      "c": "”"
     }
   ],
   "89934e70e0b21355": [
     {
-      "c": "Leyendo el hilo “",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "Leyendo el hilo “"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "c": "”",
+      "t": "span",
       "i": 3,
-      "t": "span"
+      "c": "”"
     }
   ],
   "91aadfc843c600de": "Verificar cuenta de Google",
@@ -10838,8 +10761,8 @@
   "eb06160a98c4dd18": [
     "Trabajando durante ",
     {
-      "i": 1,
-      "t": "WorkingTimer"
+      "t": "WorkingTimer",
+      "i": 1
     }
   ],
   "90e4f528f3f30fc2": "Trabajando...",
@@ -10847,8 +10770,8 @@
   "e81927b01b8b505c": [
     "Compactando durante ",
     {
-      "i": 1,
-      "t": "WorkingTimer"
+      "t": "WorkingTimer",
+      "i": 1
     }
   ],
   "e9b38212eb281365": "Compactando…",
@@ -10872,12 +10795,12 @@
   "b5d49146d29126c6": [
     "o ejecuta",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     }
   ],
   "46119b67f9a0235a": ["Se reanuda ", ["time"]],
@@ -10961,7 +10884,6 @@
   "a3edb5a4f8bb2dce": "Descartar el error de entrada de voz",
   "991e292dfcee7568": ["Descartar (", ["shortcut"], ")"],
   "670c758e070f7814": "No se pudieron listar los micrófonos. El predeterminado del sistema sigue funcionando.",
-  "f6d97f9b7f3d8ace": "Micrófono seleccionado (no disponible)",
   "2d305326dda2e5da": "Del sistema",
   "0dc5834118cf4447": "Configurar la entrada de voz",
   "578735bb1c0efe74": "La entrada de voz está lista",
@@ -10994,8 +10916,6 @@
   "98ed8f506364a87f": "Cargando modelos de transcripción…",
   "a4e595301b3341ed": "Micrófono",
   "81c5624fe6591187": "Del sistema",
-  "c0324e108c6974ad": "Micrófono seleccionado (no disponible)",
-  "0b52e7b44f85c726": "Ese micrófono está desconectado. Elige otro.",
   "afe1cc07ca4f38b9": "Reintentar la carga de modelos",
   "877cb42d60a049ac": "Cancelar descarga",
   "664e063ad59d3538": "Ajustes de voz",
@@ -11419,9 +11339,6 @@
   "edf6969e56e3b571": "No se pudo desconectar.",
   "bc57fdef2cf44507": ["Servidor ", ["environment"]],
   "b83f5703f97a76a1": "servidor",
-  "15715167a5002ad7": ["Disk almost full on ", ["environment"]],
-  "0650b0ab7b62e7c4": ["Low disk space on ", ["environment"]],
-  "63f9e214ad792579": "Dismiss disk space warning",
   "d64269d2c1506700": "Oculta los hilos de este servidor. Vuelve a activarlo en Entornos.",
   "b06850d51cab5711": [["environment"], " está esperando para aprobar este dispositivo"],
   "a6528cf818473317": [["environment"], " se está reconectando"],
@@ -11537,9 +11454,9 @@
     " túneles.",
     " ",
     {
-      "c": "Mejora en T3 Chat",
+      "t": "a",
       "i": 2,
-      "t": "a"
+      "c": "Mejora en T3 Chat"
     },
     " ",
     "a Premier para tener ",
@@ -11551,9 +11468,9 @@
   ],
   "b50f44cd6c5c9bfa": [
     {
-      "c": "Mejora en T3 Chat",
+      "t": "a",
       "i": 1,
-      "t": "a"
+      "c": "Mejora en T3 Chat"
     },
     " ",
     "para tener más túneles"
@@ -11564,9 +11481,9 @@
     "Confirma en",
     " ",
     {
-      "c": "t3.chat",
+      "t": "a",
       "i": 1,
-      "t": "a"
+      "c": "t3.chat"
     },
     " y selecciona Actualizar."
   ],
@@ -11620,6 +11537,7 @@
   "0ed43d49be8a8631": "Estado del relay no disponible",
   "2972f2817ea47c52": "Conectando…",
   "8ac7383058617d75": "Disponible",
+  "98221e86b713e652": "Comprobando…",
   "4e2581faaf504db5": "Comprobando el estado del relay",
   "26f1c8878ff5e122": "Añadiendo…",
   "b7839c9072cf0aa7": "Añadir ruta",
@@ -11720,16 +11638,17 @@
     "Introduce la contraseña o el código de verificación que pide",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     ". T3 Code pasa tu respuesta al proceso SSH local y la mantiene en memoria para reutilizarla con este host. T3 Code no la escribe en el disco."
   ],
   "1c26f62937f27d39": "Las claves SSH pueden sustituir a una contraseña, pero tu servidor puede seguir pidiendo un código de verificación.",
+  "7ac4455553fe632a": "Continuar",
   "542ef10ed251b050": "Se agotó el tiempo del comando de plegado.",
   "f3e4e502366e1243": "No se pudo cambiar la postura de plegado.",
   "0529864c1b04faee": "Controles de plegado de Android",
@@ -11862,11 +11781,13 @@
   "fe07417ad744e88c": "Acceso de los agentes",
   "aef0117743a4cfda": "Activar el device hub",
   "3e49cb6102c735e1": "Permitir que los agentes controlen dispositivos",
+  "3d7f0127e2fee356": "Guardando…",
   "bb13948928f4ce11": "Instalando…",
   "f2a8281b4b9a0ea7": "Instalando el device hub…",
   "6167b12a3a0fa3de": "Iniciando el device hub…",
   "ddca2d2d63ab2f5e": "Actualizando el device hub…",
   "c56f3a08b145b57d": "El device hub está listo.",
+  "82bae19370780d87": "Volver a comprobar",
   "991c8c9cf2049469": "Instalando herramientas del agente…",
   "d29cec697cb73237": "Iniciando herramientas del agente…",
   "ac676312546f0910": "Actualizando el acceso de los agentes…",
@@ -11994,13 +11915,11 @@
   "3c36a7c887389a2b": "Falló la captura de pantalla. Vuelve a intentarlo.",
   "d42b8c628ac8a27d": "Respuesta de plegado de Android inesperada.",
   "c586847a4804bd0e": ["Falló el comando de plegado (", ["status"], ")."],
-  "5c9d185d1bf7a872": "Editar comentario",
   "f3722f25e8b86480": "Eliminar comentario",
   "af7899e312a4e8a6": "Añade un comentario…",
   "2460963f1dc69e20": ["Comentar las líneas ", ["rangeLabel"]],
   "e0148ba13fb4142d": "Comentar",
-  "5b45aae533546495": "⌘/Ctrl Intro para guardar",
-  "40ef11933aa35e8e": "⌘/Ctrl Enter para enviar",
+  "be7ff035ead03fdb": [["shortcut"], " para enviar"],
   "fb7f161a96a63695": "Cargando el diff…",
   "b69b7d542a6b90d3": "Reintentar la carga del diff",
   "77b6eadd6d957a32": "Vista previa parcial del diff",
@@ -12181,24 +12100,24 @@
   "4e6e18388a5ac6da": [
     "Ruta intentada",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     }
   ],
   "d7816034ced14c51": [
     "Carpeta del espacio de trabajo:",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     ". Revisa la ruta del enlace o busca el archivo en Archivos."
   ],
@@ -12296,6 +12215,7 @@
   "15c077af28a80771": "Solo los valores de las celdas. No se muestran gráficos, imágenes ni formato. Vista previa limitada a 250 000 filas, 1024 columnas y texto de celda acotado.",
   "05222a2449fdb67e": "Solo los valores de las celdas. No se muestran gráficos, imágenes ni formato.",
   "9fd5e1a67eef8abb": "Texto e imágenes. El diseño y los objetos incrustados pueden diferir del original.",
+  "a50be788ea7f39dd": "Esta hoja tiene valores más allá de las columnas mostradas en la vista previa.",
   "4e847c438e6e8535": "Esta hoja está vacía.",
   "1b663256ff527feb": "No se pudo renderizar este documento de Office.",
   "5cf1904d8d2547e8": "No se pudo cargar el visor de Office.",
@@ -12718,12 +12638,12 @@
     "Código para aprobar",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "bf753d700be48474": "El código caducó.",
@@ -12944,12 +12864,12 @@
     "Configurando",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     "."
   ],
@@ -12959,9 +12879,9 @@
     "T3 Code recopila datos de uso del producto seudonimizados para mejorar la app. Para desactivarlo, consulta la",
     " ",
     {
-      "c": "política de privacidad",
+      "t": "a",
       "i": 1,
-      "t": "a"
+      "c": "política de privacidad"
     },
     "."
   ],
@@ -12969,9 +12889,9 @@
     "Consulta la",
     " ",
     {
-      "c": "política de privacidad",
+      "t": "a",
       "i": 1,
-      "t": "a"
+      "c": "política de privacidad"
     },
     "."
   ],
@@ -13025,12 +12945,12 @@
     "Ejecuta",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "en esta terminal."
@@ -13045,18 +12965,18 @@
     ". Abre una terminal nueva para usar",
     " ",
     {
-      "c": "t3",
+      "t": "code",
       "i": 2,
-      "t": "code"
+      "c": "t3"
     },
     "."
   ],
   "aa11fcec9c893353": [
     "Usa ",
     {
-      "c": "t3",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "t3"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -13125,12 +13045,12 @@
   "8321ff20c739dafb": "Este archivo no se puede mostrar aquí",
   "b354ab9a5479dd58": [
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     " ",
     "de ",
@@ -13145,12 +13065,12 @@
   "b1343b62b1b140cc": "No se puede acceder a este sitio",
   "931f5dd977eb31b5": [
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     ": ",
     {
@@ -13179,7 +13099,6 @@
   "a29ce759c3db9fc9": "Captura de pantalla guardada",
   "a080811179b9fbee": "Grabación guardada",
   "fd70fd2901ce4695": "Adjuntar al chat",
-  "18e5707fbb0bbd10": "Unable to copy screenshot",
   "f5c8b08a9b00899b": "No se puede copiar la ruta de la captura de pantalla",
   "a46a40ee11ab130e": "No se puede copiar la ruta de la grabación",
   "409b7b3fddc75973": "No se puede detener la grabación",
@@ -13420,48 +13339,48 @@
     "Copiar el número de la",
     " ",
     {
+      "t": "Select",
+      "i": 1,
       "d": {
         "b": {
-          "cr": "solicitud de cambios",
           "mr": "MR",
+          "cr": "solicitud de cambios",
           "other": "PR"
         },
         "t": "s"
-      },
-      "i": 1,
-      "t": "Select"
+      }
     }
   ],
   "b744895a9c0266ae": [
     "Reabrir la",
     " ",
     {
+      "t": "Select",
+      "i": 1,
       "d": {
         "b": {
-          "cr": "solicitud de cambios",
           "mr": "merge request",
+          "cr": "solicitud de cambios",
           "other": "pull request"
         },
         "t": "s"
-      },
-      "i": 1,
-      "t": "Select"
+      }
     }
   ],
   "6d68e5b480f74ad2": [
     "No se pudo cargar la actividad de la",
     " ",
     {
+      "t": "Select",
+      "i": 1,
       "d": {
         "b": {
-          "cr": "solicitud de cambios",
           "mr": "merge request",
+          "cr": "solicitud de cambios",
           "other": "pull request"
         },
         "t": "s"
-      },
-      "i": 1,
-      "t": "Select"
+      }
     }
   ],
   "92bb23bf0e906311": ["Esta rama está desactualizada respecto a ", ["baseBranch"], "."],
@@ -13484,29 +13403,10 @@
   "8e9aeee24d96f240": "No se pueden abrir los detalles de la comprobación",
   "0b74a6dd72e244e7": "Cargando comprobaciones…",
   "2e27dde274c005b2": "No se informó de ninguna comprobación",
-  "400332c710cab6ac": "Checks",
   "3f0916d8b927f5ff": ["Abrir comprobaciones: ", ["summary"]],
   "fa82bf44ddb6ac2b": ["Comprobaciones: ", ["summary"]],
   "cb116c139cdace98": "No se informó de ninguna comprobación",
   "60b56e201607c7ec": "Los detalles de las comprobaciones están desactualizados. Actualiza la pull request para ponerlos al día.",
-  "7f4c6229484d3766": "Rerun this job and dependent jobs",
-  "ab9f8ce2f52088a2": "Unable to rerun CI",
-  "d4effad6cd34f3ef": "The host refused the rerun.",
-  "8f155a27ec1b4495": "Requesting rerun…",
-  "f4f15cb6d23bc390": "Rerun requested",
-  "991d16c4ea22d38f": "Rerun failed",
-  "91cd398397ed5dc6": "Rerun all",
-  "daa09941f976c800": "Unable to open CI details",
-  "04472db188a2b91f": "Cargando trabajos…",
-  "808c1eb03d0af427": "Volver a ejecutar",
-  "82bdd47d7856a90f": "No se han comunicado trabajos.",
-  "79e7cde9a3c380b3": "Hay más trabajos disponibles en el servidor.",
-  "115c69de3202f664": "Abrir",
-  "92978033a8be4f83": "Ejecuciones de CI",
-  "3b0ddded2f4791de": "Actualizar CI",
-  "cfcdc3e647fdb6e6": "No hay ejecuciones de CI para esta revisión.",
-  "bd842185122e79b7": "Se muestran las ejecuciones más recientes. Hay más en el servidor.",
-  "01fd55c73863a18a": "Cargando ejecuciones de CI…",
   "bdcf2d9ad92a7764": "Las líneas sin cambios no están disponibles en un archivo con líneas cortadas.",
   "9d7869aadd7bd073": "No se pudieron cargar más comentarios",
   "1ddeb314d934b01f": "No se pudo publicar la respuesta",
@@ -13738,16 +13638,16 @@
     "Hacer checkout de esta",
     " ",
     {
+      "t": "Select",
+      "i": 1,
       "d": {
         "b": {
-          "cr": "solicitud de cambios",
           "mr": "merge request",
+          "cr": "solicitud de cambios",
           "other": "pull request"
         },
         "t": "s"
-      },
-      "i": 1,
-      "t": "Select"
+      }
     }
   ],
   "443742ebc45e90e4": "En un worktree separado",
@@ -14198,9 +14098,9 @@
     },
     " ",
     {
-      "c": "comentó",
+      "t": "span",
       "i": 2,
-      "t": "span"
+      "c": "comentó"
     }
   ],
   "40aef797726fc7a7": ["Buscando «", ["query"], "» en todos los hosts"],
@@ -14320,6 +14220,7 @@
   ],
   "1968340fef77df87": "Resuelta",
   "4100e38c3ee5783a": "Abierta",
+  "5c9d185d1bf7a872": "Editar comentario",
   "a56008a20d8b5b26": "Cargar más comentarios",
   "6437de1d2ec3e1ec": "Responder",
   "e5cfa2ed817ba430": "Responder a esta conversación",
@@ -14360,17 +14261,12 @@
   "44b65fb5f641b6fd": ["No se pudo pedir una revisión a ", ["logins"]],
   "c81c997e722aef52": ["No se pudo retirar la solicitud de revisión a ", ["logins"]],
   "52cc62b0f93983f8": "El host lo rechazó. Comprueba que tienes acceso de escritura en este repositorio y que esas personas siguen teniendo acceso.",
-  "64c9030ff47992f1": "Request or re-request a review",
   "eeb5b2248e1ba3db": "Pedir a alguien que revise requiere acceso de escritura en este repositorio",
   "da4bc0f2539f6270": "Buscar personas con acceso",
   "baef74dfde58150f": "Nadie más tiene acceso a este repositorio.",
   "4b06ecc433d44388": "Nadie con acceso coincide.",
   "5b111d965d62ac52": "No se pudo leer quién tiene acceso.",
-  "3e643a517d9bc276": "Cancel request",
-  "5469825269e0bda2": "Re-request review",
-  "6f697fefbc14c702": "Request review",
   "6f3a7b3922cc79e5": "Ya se ha pedido",
-  "bf8e19eb4fb1fac1": "Se solicitó tu revisión",
   "3625557b4fc8ba68": "Coincide en la descripción",
   "ad822604a0059e71": "coincide en la descripción",
   "e11c623ba869d152": "No hay ningún método de fusión disponible para este repositorio.",
@@ -14815,16 +14711,16 @@
     "Vincular la",
     " ",
     {
+      "t": "Select",
+      "i": 1,
       "d": {
         "b": {
-          "cr": "solicitud de cambios",
           "mr": "merge request",
+          "cr": "solicitud de cambios",
           "other": "pull request"
         },
         "t": "s"
-      },
-      "i": 1,
-      "t": "Select"
+      }
     },
     " ",
     "a un hilo"
@@ -14898,9 +14794,9 @@
     },
     " ",
     {
-      "c": "revisó",
+      "t": "span",
       "i": 2,
-      "t": "span"
+      "c": "revisó"
     }
   ],
   "04ea50285b00dcdd": "General",
@@ -15170,7 +15066,6 @@
       }
     ]
   ],
-  "7ec77552b23146fd": "All checks skipped",
   "343cc712edff0d9a": [
     [
       "workflows",
@@ -15266,8 +15161,45 @@
   "461ee89588d5a7df": "Coincidir palabra completa",
   "d4e4b2126eba7df0": "Usar expresión regular",
   "fdf7427f8ae3ab9f": ["Buscar en ", ["project"]],
-  "a2a27acd6d1908e1": ["Más de ", ["results"], " resultados en ", ["files"], " archivos"],
-  "bf85cd584645f3df": [["results"], " resultados en ", ["files"], " archivos"],
+  "b22081731a91c44d": [
+    "Más de ",
+    ["results"],
+    " resultados",
+    " en ",
+    ["files"],
+    " ",
+    [
+      "fileCount",
+      "plural",
+      {
+        "one": "archivo",
+        "other": "archivos"
+      }
+    ]
+  ],
+  "3a11ba8042e776cd": [
+    ["results"],
+    " ",
+    [
+      "resultCount",
+      "plural",
+      {
+        "one": "resultado",
+        "other": "resultados"
+      }
+    ],
+    " en ",
+    ["files"],
+    " ",
+    [
+      "fileCount",
+      "plural",
+      {
+        "one": "archivo",
+        "other": "archivos"
+      }
+    ]
+  ],
   "3f7cc599f76d9a2b": "Comprobando el acceso a los archivos…",
   "1dba319be363366f": "No se encontraron resultados.",
   "c1e21a2592faaa88": "Escribe para buscar en tu proyecto.",
@@ -15905,11 +15837,6 @@
     " se ejecuta primero en una terminal nueva. Quítalo para usar el de T3 Code."
   ],
   "003d296d65c98d09": "Ejecuta la CLI de T3 Code como `t3` desde cualquier terminal.",
-  "960bf1ab98350273": [
-    "Installed at ",
-    ["path"],
-    ". Its folder was added to your user PATH. Other t3 commands may take precedence. Run this full path to use the desktop version."
-  ],
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
     "Instalado en ",
@@ -16071,8 +15998,8 @@
     "Sesión iniciada como",
     " ",
     {
-      "i": 1,
-      "t": "RedactedSensitiveText"
+      "t": "RedactedSensitiveText",
+      "i": 1
     },
     "."
   ],
@@ -16095,12 +16022,12 @@
     "Esperando aprobación ·",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "03bb02ededb84783": [
@@ -16223,9 +16150,6 @@
   "b008411ac60dead5": "Ejecuta la distro de WSL seleccionada junto a Windows. Los proyectos se quedan en su sistema de archivos actual.",
   "4b3ae2362abf9fda": "Backend de WSL",
   "40054beb65cb31c5": "(predeterminada)",
-  "e1550ee92a5b59bb": "SSH credentials",
-  "f99ab6fdb3d7c84f": "Choose where SSH reads your keys, agent, and host configuration. T3 Code restarts when this changes.",
-  "bdf4204abf9a1651": "Windows OpenSSH",
   "d239ed7c6e542da6": "Solo WSL",
   "b9afdfa7a2a0bdc8": "Ejecuta solo el backend de WSL. T3 Code se reinicia cuando esto cambia.",
   "ba3bf51fa2a6ae22": "Ejecutar solo WSL",
@@ -16261,14 +16185,12 @@
   "a2d5eb6f5a1d67ea": "¿Desactivar WSL y volver a Windows?",
   "c981c96f82fbe6a5": "¿Desactivar el backend de WSL?",
   "7d5e32a4ea254394": "¿Cambiar de distro de WSL?",
-  "598d7d95bd6060b7": "Change SSH credentials?",
   "25514bc3306419ab": "Iniciar el backend de WSL",
   "05274816cd0b8669": "¿Ejecutar solo el backend de WSL?",
   "c3e67c8230a47a12": "¿Volver a activar el backend de Windows?",
   "3cc29418bc44d000": "T3 Code se reiniciará con el backend de Windows. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro y vuelven a estar disponibles cuando reactives WSL.",
   "fe18ba9e7509e759": "El backend de WSL se detendrá. Los hilos y proyectos abiertos en WSL siguen a salvo dentro de la distro, pero no estarán disponibles en T3 Code hasta que reactives WSL.",
   "fbf7274fe7a1fbfe": "T3 Code reiniciará el backend de WSL en la nueva distro. Las sesiones que sigan en ejecución en la distro actual se interrumpirán.",
-  "9d4fc9ec8ffa1414": "T3 Code will restart and reconnect SSH environments using the selected keys, agent, and host configuration. Running SSH sessions will be interrupted.",
   "bf5ef5a44a36a059": "¿Ejecutar el backend de WSL junto al de Windows, o detener el backend de Windows y usar solo WSL? Puedes cambiarlo más tarde desde Ajustes.",
   "0255a98cce960cf6": "T3 Code se reiniciará e iniciará solo el backend de WSL. Tus proyectos del lado de Windows no estarán accesibles hasta que vuelvas a desactivar esto.",
   "1014abcc6eb046f1": "T3 Code se reiniciará y volverá a levantar el backend de Windows junto a WSL.",
@@ -16277,7 +16199,6 @@
   "81c78109f4ae0e38": "Cambiar a Windows",
   "4e69251212dcfc96": "Desactivar WSL",
   "1669b1e51692bd59": "Cambiar de distro",
-  "9f05fb74d8e62d41": "Restart and change",
   "1164eadb66b5d232": "Endpoint de MagicDNS pendiente",
   "4a28b56ab348075e": "Activar",
   "20c4328b8a2ecc7e": "No hay ningún entorno seleccionado",
@@ -16297,7 +16218,6 @@
     }
   ],
   "2b382086196fdd96": "Distro predeterminada",
-  "1bdf7a9c3fc89187": "Windows OpenSSH",
   "dd2ebe5b11195240": "Los cambios de exposición de red reinician el backend y deben controlarse donde se inicia el proceso del servidor.",
   "5efa21c55ba2ac54": "Esta conexión puede crear enlaces de acceso, pero no puede ver los clientes autorizados.",
   "40335d08877bc746": "Aplicando…",
@@ -16549,12 +16469,12 @@
     "Comprobado hace",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "42765186ac32bfb7": "Abrir carpeta de registros",
@@ -16593,24 +16513,6 @@
   "a0115a6c72e4a254": "Las sesiones se facturan a la cuenta de Expo del proyecto. \"Del proyecto del hilo\" lee extra.eas.projectId de la configuración de la app del proyecto.",
   "0e195fc3051aab63": "Los simuladores de Expo necesitan una cuenta de Expo de pago. Una sesión dura hasta 115 minutos y se detiene antes si está inactiva durante los minutos de inactividad, así que estos deben ser menos que los minutos de sesión.",
   "51871067d54921fa": "Al guardar se reinicia este host y se detienen sus sesiones en curso.",
-  "16e8ae05cce0c640": "Could not save editor settings.",
-  "5ecfd0af748ec995": "Editor environment",
-  "2cfc70da972805e7": "Preferred editor",
-  "8dade244ff2c2ce2": "Terminal editor settings",
-  "e5d3dcbdb82efc71": "Neovim executable",
-  "3e4a335695e3c820": "Absolute path; leave empty to detect automatically",
-  "2ac7c780d46c98dd": "Editores",
-  "43db3e2365a93f6d": "Elige cómo se abren los proyectos y archivos en este cliente. La selección de editor se aplica al entorno elegido.",
-  "cc5d2f5ce8ee576e": "Entorno",
-  "a341f88bfb08f05f": "Editor preferido",
-  "9957a644baf78707": "No hay editores disponibles",
-  "43120b9b9b90cf9e": "Usar editor predeterminado",
-  "35717315b7ae851a": "Configurar un entorno SSH",
-  "ba884cab906c1e13": "Terminal en este equipo",
-  "5f35cdb6701a255d": "Automático",
-  "508cd97aa6a5711f": "Windows Terminal (no disponible)",
-  "f5323535bd497056": "Ejecutable de Neovim en este entorno (opcional)",
-  "eadfc57f78c59bdf": "Volver a buscar",
   "36e52cafc2686202": "Conéctate a este entorno para cambiar su icono.",
   "3668294eefc55e68": "Tu sesión en este entorno no puede cambiar sus ajustes.",
   "9296fad97c2a6585": "detectado",
@@ -17014,16 +16916,16 @@
     "Abre simuladores y emuladores en el panel Dispositivo. Hub:",
     " ",
     {
-      "i": 1,
-      "t": "DeviceToolVersions"
+      "t": "DeviceToolVersions",
+      "i": 1
     }
   ],
   "151f86b6dcd56244": [
     "Las nuevas sesiones de agente pueden abrir y controlar estos dispositivos. agent-device:",
     " ",
     {
-      "i": 1,
-      "t": "DeviceToolVersions"
+      "t": "DeviceToolVersions",
+      "i": 1
     }
   ],
   "093c68324c1b1280": "Añadir perfil",
@@ -17238,9 +17140,9 @@
     "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Requiere T3 Connect: inicia sesión y vincula esta máquina en",
     " ",
     {
-      "c": "Compartir y acceso",
+      "t": "Link",
       "i": 1,
-      "t": "Link"
+      "c": "Compartir y acceso"
     },
     ". Al desactivarlo se detienen todos los enlaces de invitado."
   ],
@@ -17248,9 +17150,9 @@
     "Permite que los agentes de aquí trabajen en tus otras máquinas, y los de ellas aquí. Actívalo en cada máquina y luego vincúlalas en",
     " ",
     {
-      "c": "Conexiones",
+      "t": "Link",
       "i": 1,
-      "t": "Link"
+      "c": "Conexiones"
     },
     ". Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan."
   ],
@@ -17258,17 +17160,17 @@
     "Permite que el panel Dispositivo alquile simuladores y emuladores de tu propio",
     " ",
     {
-      "c": "Simlock",
+      "t": "a",
       "i": 1,
-      "t": "a"
+      "c": "Simlock"
     },
     " ",
     "pool, añadido en",
     " ",
     {
-      "c": "Dispositivos",
+      "t": "Link",
       "i": 2,
-      "t": "Link"
+      "c": "Dispositivos"
     },
     ". Es una versión alfa que puede cambiar o fallar. T3 Code nunca instala Simlock."
   ],
@@ -17462,9 +17364,9 @@
     " en T3 Code.",
     " ",
     {
-      "c": "Más información",
+      "t": "a",
       "i": 2,
-      "t": "a"
+      "c": "Más información"
     }
   ],
   "b98758fde5f1896b": "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras T3 Code está abierto.",
@@ -17682,9 +17584,9 @@
   "f206891e124c77b0": [
     "El ",
     {
-      "c": "t3.json",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "t3.json"
     },
     " de este proyecto prepara los hilos en worktrees con sus propios comandos. Se ejecutan en la máquina de este entorno con tus permisos y solo tal como se aprobaron aquí: un comando cuyo texto cambia necesita aprobación de nuevo."
   ],
@@ -17744,8 +17646,8 @@
     "Sesión iniciada como",
     " ",
     {
-      "i": 1,
-      "t": "RedactedSensitiveText"
+      "t": "RedactedSensitiveText",
+      "i": 1
     }
   ],
   "f507d41f66760d83": "Predeterminado del proveedor",
@@ -17757,12 +17659,12 @@
     "Introduce el código",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "en tu navegador."
@@ -17831,12 +17733,12 @@
     "Esta instancia usa",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     ", que no está disponible en esta compilación. Se conserva su configuración."
   ],
@@ -18063,6 +17965,8 @@
   "5316e9d9a5da0eb9": [["value"], " s"],
   "0c53d0b57b217d4b": [["value"], " min"],
   "23fe7d8dce85d3f8": [["value"], " h"],
+  "2c50aed59a4f08c7": [["value"], " min"],
+  "7fd6e543b3d475d1": [["value"], " h"],
   "f0d5a188e60dd51a": "Muestreo bajo demanda",
   "b0e5817c14c6f615": ["Muestreo cada ", ["ms"], " ms"],
   "bc3ae76f5d649085": [
@@ -18172,24 +18076,24 @@
     "Actualizado hace",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "1bccddb2dd8150c9": [
     "Actualizado",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "33822b085993c953": "CPU media",
@@ -18225,9 +18129,9 @@
   "ebd63e7a302c5790": [
     "Identidad: ",
     {
-      "c": "PID + hora de inicio",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "PID + hora de inicio"
     }
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operación",
@@ -18473,8 +18377,8 @@
   "8273d53bd6a6f665": [
     "Próxima ejecución ",
     {
-      "i": 1,
-      "t": "ScheduledRelativeLabel"
+      "t": "ScheduledRelativeLabel",
+      "i": 1
     }
   ],
   "f2a687289f3b3c81": "Entregas",
@@ -18649,7 +18553,6 @@
   "75824e151ce4baeb": "Fuente del prompt",
   "116978c1acb7c03c": "Fuente del código",
   "4cd47a014ad813a1": "Fuente de la terminal",
-  "00a02d9f361fedee": "Suavizado de fuentes",
   "0379c50b189c248a": "Viewport del navegador",
   "16e9aabb21d65288": "Zoom del navegador",
   "f8117eec5bb99dd1": "Apariencia del navegador",
@@ -18726,7 +18629,6 @@
   "d5110e041bd41b25": "Opciones de posponer",
   "ce4c1599719b5fd0": "Ajuste de línea",
   "50ae4184e50fc9f0": "Contexto del cuadro de mensaje",
-  "5b0e2687bc15a535": "Filas de hilos de la barra lateral",
   "7ab7e47220db2448": "Estado predeterminado de los archivos del diff",
   "705185649eb930eb": "Cambios de espacios en blanco en el diff",
   "462923364881e9ec": "Abrir los paneles de pull requests y cambios de forma proactiva",
@@ -18837,7 +18739,6 @@
   "4bc8c3519ef58ed0": "Define si el panel de diff ignora por defecto las ediciones que solo cambian espacios en blanco.",
   "98342a19dc0f7bb5": "Restablecer los cambios de espacios en blanco del diff al valor predeterminado",
   "3938ffd87b2fa1a5": "Ocultar los cambios de espacios en blanco por defecto",
-  "70370018771870ac": "Start with files expanded or collapsed when opening diffs or a pull request's Code tab. Files you have marked viewed stay collapsed.",
   "ff16061e72d7207b": "Restablecer el estado predeterminado de archivos del diff al valor predeterminado",
   "2af9803f8d97f2e2": "Contraídos",
   "0f2f621b14cb9594": "Expandidos",
@@ -18931,160 +18832,160 @@
   "3a062e698b951ddc": "Proyecto no disponible",
   "4621c679ba854397": [
     {
+      "t": "span",
+      "i": 1,
       "c": [
         {
-          "c": "Aplicando ajustes para",
+          "t": "span",
           "i": 2,
-          "t": "span"
+          "c": "Aplicando ajustes para"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ],
-      "i": 1,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 4,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 5,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ],
-      "i": 4,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 7,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 8,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ],
-      "i": 7,
-      "t": "span"
+      ]
     }
   ],
   "351f6930c132a3fc": [
     {
+      "t": "span",
+      "i": 1,
       "c": [
         {
-          "c": "Aplicando ajustes para",
+          "t": "span",
           "i": 2,
-          "t": "span"
+          "c": "Aplicando ajustes para"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ],
-      "i": 1,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 4,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 5,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ],
-      "i": 4,
-      "t": "span"
+      ]
     }
   ],
   "c67257a88f8de917": [
     {
+      "t": "span",
+      "i": 1,
       "c": [
         {
-          "c": "Aplicando ajustes para",
+          "t": "span",
           "i": 2,
-          "t": "span"
+          "c": "Aplicando ajustes para"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ],
-      "i": 1,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 4,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 5,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ],
-      "i": 4,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 7,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 8,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ],
-      "i": 7,
-      "t": "span"
+      ]
     }
   ],
   "f657b90c8abb7649": [
     {
+      "t": "span",
+      "i": 1,
       "c": [
         {
-          "c": "Aplicando ajustes para",
+          "t": "span",
           "i": 2,
-          "t": "span"
+          "c": "Aplicando ajustes para"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ],
-      "i": 1,
-      "t": "span"
+      ]
     },
     {
+      "t": "span",
+      "i": 4,
       "c": [
         {
-          "c": "en",
+          "t": "span",
           "i": 5,
-          "t": "span"
+          "c": "en"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ],
-      "i": 4,
-      "t": "span"
+      ]
     }
   ],
   "a8c2b705bbb43a80": "No se encontraron coincidencias.",
@@ -19128,6 +19029,7 @@
   "d2bbafbd1f0b3c3f": "Personalizar",
   "d09966287c279086": "Filas de hilos de la barra lateral",
   "7d30d1a52baa9b9e": "Elige qué muestra cada fila de hilo y dónde.",
+  "6d49999f19231b80": "Restablecer",
   "5a0b65cefe9ba43f": "Disposición · arrastra los elementos para moverlos",
   "7a867ef413c4517b": "Espaciador",
   "0f7bd4a3bc5eb8e5": "El estado de un hilo, como Trabajando o Listo, aparece en lugar de su hora. Si ocultas la hora, el estado queda al final de la línea superior.",
@@ -19154,23 +19056,23 @@
     "Alquila, controla y transmite dispositivos. Crea uno por entorno con",
     " ",
     {
-      "c": "simlock --gateway token create --role agent",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "simlock --gateway token create --role agent"
     },
     ", o déjalo en blanco para añadirlo más tarde. Un token en blanco usa el",
     " ",
     {
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
+      "t": "code",
       "i": 2,
-      "t": "code"
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
     },
     " de la máquina cuando su",
     " ",
     {
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
+      "t": "code",
       "i": 3,
-      "t": "code"
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
     },
     " es este gateway."
   ],
@@ -19178,23 +19080,23 @@
     "Alquila, controla y transmite dispositivos. Crea uno con",
     " ",
     {
-      "c": "simlock --gateway token create --role agent",
+      "t": "code",
       "i": 1,
-      "t": "code"
+      "c": "simlock --gateway token create --role agent"
     },
     ", o déjalo en blanco para añadirlo más tarde. Un token en blanco usa el",
     " ",
     {
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
+      "t": "code",
       "i": 2,
-      "t": "code"
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
     },
     " de la máquina cuando su",
     " ",
     {
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
+      "t": "code",
       "i": 3,
-      "t": "code"
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
     },
     " es este gateway."
   ],
@@ -19261,9 +19163,9 @@
   "b8366d1d16d38d54": [
     "Whoosh ",
     {
-      "c": "(predeterminado)",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "(predeterminado)"
     }
   ],
   "86c2717cb88828fa": "Aún no se puede comprobar el acceso. Consulta Avanzado para obtener ayuda.",
@@ -19390,12 +19292,12 @@
     "Inicia sesión con",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "en el host del servidor y vuelve a escanear para elegir cuentas aquí."
@@ -19404,12 +19306,12 @@
     "Elige qué inicio de sesión de",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "usa cada host de ",
@@ -19428,8 +19330,8 @@
     },
     " (",
     {
-      "i": 2,
-      "t": "RedactedLogin"
+      "t": "RedactedLogin",
+      "i": 2
     },
     ")"
   ],
@@ -19451,29 +19353,31 @@
   "6e72b298ef439944": "Usar el inicio de sesión activo",
   "5698a24295f0b108": [
     {
-      "i": 1,
-      "t": "RedactedLogin"
+      "t": "RedactedLogin",
+      "i": 1
     },
     " ",
     {
+      "t": "span",
+      "i": 2,
       "c": [
         "no se puede usar: ",
         {
           "i": 3,
           "v": "v"
         }
-      ],
-      "i": 2,
-      "t": "span"
+      ]
     }
   ],
   "2eebd695249c75c9": [
     {
-      "i": 1,
-      "t": "RedactedLogin"
+      "t": "RedactedLogin",
+      "i": 1
     },
     " ",
     {
+      "t": "span",
+      "i": 2,
       "c": [
         "no se puede usar: ",
         {
@@ -19481,9 +19385,7 @@
           "v": "v"
         },
         " indica que este inicio de sesión no es válido."
-      ],
-      "i": 2,
-      "t": "span"
+      ]
     }
   ],
   "745025392ac984d3": [
@@ -19506,8 +19408,8 @@
   "c97e21dd6897fa79": [
     "Sesión iniciada como",
     {
-      "i": 1,
-      "t": "RedactedSensitiveText"
+      "t": "RedactedSensitiveText",
+      "i": 1
     }
   ],
   "a9d6996c73500a5c": "Copiar código y abrir GitHub",
@@ -19572,12 +19474,12 @@
     " no está autenticado en este servidor. Inicia sesión o configura credenciales con la herramienta",
     " ",
     {
+      "t": "code",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "code"
+      }
     },
     " ",
     "en el host del servidor para activar las funciones de solicitudes de cambio."
@@ -19615,23 +19517,23 @@
     "Un token guardado aquí se usa antes que",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "y que el inicio de sesión de",
     " ",
     {
+      "t": "code",
+      "i": 3,
       "c": {
         "i": 4,
         "v": "v"
-      },
-      "i": 3,
-      "t": "code"
+      }
     },
     ", así que ",
     {
@@ -19698,12 +19600,12 @@
     ":",
     " ",
     {
+      "t": "strong",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "strong"
+      }
     },
     " ",
     "(",
@@ -19726,15 +19628,15 @@
     "Velocidad:",
     " ",
     {
+      "t": "strong",
+      "i": 1,
       "c": [
         {
           "i": 2,
           "v": "v"
         },
         " s"
-      ],
-      "i": 1,
-      "t": "strong"
+      ]
     },
     " ",
     "/ 30 s"
@@ -19882,24 +19784,24 @@
     " desde",
     " ",
     {
+      "t": "code",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "code"
+      }
     }
   ],
   "8fb3727695864f33": [
     "En ejecución: desactivado desde",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     }
   ],
   "97585565390197f6": "Descartar",
@@ -20296,6 +20198,7 @@
   "5d3d77350b09e739": "Tamaño de la fuente de la terminal",
   "c5523964c6410c74": "Usa un suavizado de texto en escala de grises más fino en lugar del predeterminado de macOS.",
   "72459557623bb3a4": "Restablecer el suavizado de fuentes al valor predeterminado",
+  "00a02d9f361fedee": "Suavizado de fuentes",
   "59fc7da969abeb76": "Ajusta por defecto las líneas largas en los bloques de código, los diffs y las vistas previas de archivos.",
   "2f235e2cee4e0fa0": "Restablecer el ajuste de línea al valor predeterminado",
   "dd67785d7253cec3": "Ajustar las líneas del código, los diffs y las vistas previas de archivos por defecto",
@@ -20408,6 +20311,13 @@
   "5c46bffea2df776d": "GPU seleccionada",
   "41672160686ac197": "Descargar modelo de memoria",
   "df473787d3255703": "Libera la memoria del modelo en el entorno cuando lleva un rato inactivo.",
+  "64b7380f4187297c": "El motor de reconocimiento de voz está ocupado.",
+  "0f9626425493a0bf": "No hay ningún modelo de voz cargado.",
+  "2dcf064bdd98aea1": "No se puede consultar el estado del modelo en memoria.",
+  "7a04546cd84a02fd": "El modelo se volverá a cargar en la próxima transcripción.",
+  "dc6f407ba5e69d41": "Modelo en memoria",
+  "eeb001ea5e6cefc8": "No se pudo liberar el modelo",
+  "adbdddea9a7ee3ec": "Liberar ahora",
   "8b1eae2b2d097c84": "No se pudo cambiar cuándo se descarga el modelo",
   "4c322a734555389a": "Más pequeño",
   "7093490e3e3d7f13": "Más preciso",
@@ -20652,7 +20562,6 @@
   "009cca2f3dd7fb4d": "Chat",
   "057b5e3a90013be0": "Diffs y pull requests",
   "6cc80e231e32f6d3": "Atajos de teclado",
-  "26d330eeb3700e4d": "Editors",
   "c1d65ff684515b18": "Tareas programadas",
   "d539069ef50b4453": "Control de versiones e issues",
   "e3c934558953f8ae": "Compartir y acceso",
@@ -20674,7 +20583,6 @@
   "28bd74dbcf420b82": "disco almacenamiento eliminar automáticamente eliminados archivados hilos antiguos inactivos fusionados resueltos sin cambios worktrees retención días proyecto heredar desactivado personalizado",
   "f144f369ccedfeb3": "worktree ubicación carpeta directorio ruta unidad disco externo",
   "4bd0a9f2670abf4d": "disco almacenamiento eliminar artefactos antiguos del navegador capturas de pantalla registros rotados limpieza retención",
-  "d94bf13a2473cbf4": "Preferred editor and Neovim terminal",
   "86ec9e3898be8799": "Valores predeterminados y anulaciones del proyecto",
   "f16215f14985b810": "modelo espacio de trabajo entornos proyectos herencia checkout",
   "7044ba9a74911be1": "Resumen del proyecto",
@@ -20693,6 +20601,7 @@
   "a85e5014889a9732": "ancho ancho completo columna diseño mensajes cuadro mensaje compositor monitor",
   "43641551d79f7e37": "ancho ancho completo en línea página renderizar gráfico panel artefacto centrado",
   "817c75fd131771b6": "personalizar mostrar ocultar panel tarjeta entorno editor scripts rama pull request git cambios servidores automatizaciones linaje uso límites 5 horas semanal cuota tokens ventana de contexto",
+  "5b0e2687bc15a535": "Filas de hilos de la barra lateral",
   "b5c67211f1634ede": "personalizar diseño barra lateral hilo fila tarjeta línea rama worktree entorno máquina proyecto pull request incidencias terminales agentes ocultar mover",
   "a9c3ac6e1ee4a822": "esfuerzo de razonamiento pensamiento barras gráfico palabra etiqueta nivel cuadro mensaje compositor",
   "d588ba32a73e7116": "latex tex katex ecuaciones fórmulas markdown",
@@ -21266,18 +21175,6 @@
     ]
   ],
   "14eb31f3eb6dda11": "Actualizar",
-  "c8bac68c57d8335f": [
-    "Servidores a",
-    " ",
-    {
-      "c": {
-        "i": 2,
-        "v": "v"
-      },
-      "i": 1,
-      "t": "span"
-    }
-  ],
   "3d9a2f6b9c114039": "Proveedores",
   "f4baf8deafbb227d": "Omitido",
   "f938bb483eb3d189": "se reinicia el último",
@@ -21627,6 +21524,8 @@
   "a00e74aaa421c524": "restante",
   "79dc57b3b1a40f91": [
     {
+      "t": "span",
+      "i": 1,
       "c": [
         "↻ +",
         {
@@ -21634,9 +21533,7 @@
           "v": "v"
         },
         "%"
-      ],
-      "i": 1,
-      "t": "span"
+      ]
     },
     " ",
     "en ",
@@ -21671,12 +21568,12 @@
     "Premium",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     }
   ],
   "982fab1ffc4881b4": [["label"], " (", ["shortcut"], ")"],
@@ -21900,12 +21797,12 @@
     "Cada archivo de",
     " ",
     {
+      "t": "code",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "code"
+      }
     },
     " ",
     "define flujos de trabajo. Los cambios se aplican sin reiniciar."
@@ -21914,13 +21811,8 @@
   "8e97cf734b4463e7": "Crear",
   "2ec0d5108fd6cebe": "Aún no hay flujos de trabajo. Crea aquí el primer archivo o pide a un agente que escriba uno en esa carpeta.",
   "5601350626e8cfe9": "No se carga",
-  "eea8f9ab48458d90": "Abierto junto a la ejecución",
-  "fde4e843d123ffe2": "Cerrar pestaña",
-  "4d5b104acfa26dae": "Abrir como hilo completo",
   "e9fa2a9e07bc739a": "Abrir en su propia página",
-  "8d190462c2dd9550": "Cerrar el panel",
-  "cfb5a6c51e948b3f": "Este enlace no indica de qué ejecución proviene.",
-  "c39d3d15fe08b066": "Esta ejecución ya no lo incluye.",
+  "115c69de3202f664": "Abrir",
   "a7cada74ffde72c4": [
     [
       "count",
@@ -22024,12 +21916,12 @@
     " dijo",
     " ",
     {
+      "t": "span",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "span"
+      }
     },
     "."
   ],
@@ -22041,12 +21933,12 @@
     " dijo",
     " ",
     {
+      "t": "span",
+      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      },
-      "i": 2,
-      "t": "span"
+      }
     },
     ": ",
     {
@@ -22058,12 +21950,12 @@
     "Dijiste",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     "."
   ],
@@ -22071,12 +21963,12 @@
     "Dijiste",
     " ",
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     ": ",
     {
@@ -22123,75 +22015,51 @@
     " necesita un motivo."
   ],
   "7f9ba1635ae9dda1": "Ejecuciones de flujos de trabajo",
-  "695341c69ea20097": "Te necesitan",
-  "e26f7c696cf86423": "En ejecución",
-  "f50d5677e8133490": "Todas",
   "faddd2cd3785f761": "Nada espera tu respuesta.",
-  "d7f98b25055ea418": "No hay nada en ejecución.",
-  "bda714d03cbf0785": "Aún no hay ejecuciones.",
-  "e9afc8b777d5ad22": "Esta ejecución no está aquí",
   "4ac409f8bf70ce6e": "Otras",
-  "f299f44b785e5853": "Ejecución del flujo de trabajo",
   "7d6347e616f3d1dd": "No se pudieron cargar las ejecuciones de flujos de trabajo",
   "fe37795066feca8e": "Aún no hay ejecuciones de flujos de trabajo",
-  "dad7e61158a4075a": "Qué ejecuciones",
   "7a14fd27fb7d2023": "Flujo de trabajo",
-  "a6db5719ad269d1a": ["Los ", ["count"], " flujos de trabajo"],
-  "6502b0bb43939849": "Tipo de pregunta",
   "543a3951db444a35": "Todos los tipos",
   "cbffef669b8d6c8f": "Aún no se ha ejecutado.",
-  "343254bd9478dcea": "No hay preguntas de este tipo esperándote.",
   "63b544ca065ab8d5": "Ocultar omitidos",
   "8ee0c7ef7b01eb58": ["Mostrar ", ["count"], " omitidos"],
   "cae5c3205c01d062": [
     {
-      "c": "Un archivo de flujo de trabajo tiene un problema.",
+      "t": "span",
       "i": 1,
-      "t": "span"
+      "c": "Un archivo de flujo de trabajo tiene un problema."
     },
     " ",
     "Sigue en ejecución la última versión que sí cargó."
   ],
   "ed8ce6ebc73dc12d": "Abrir el archivo",
-  "145e1f7503ba3b2c": [
-    "Este entorno no tiene ninguna ejecución con ese enlace.",
-    " ",
-    {
-      "c": "Volver a las ejecuciones",
-      "i": 1,
-      "t": "button"
-    }
-  ],
   "2400254d362de84d": "Cargando ejecuciones de flujos de trabajo…",
   "783e616cb0476c17": [
     "Un flujo de trabajo une agentes, código, programaciones y preguntas para ti en una sola ejecución que sobrevive a los reinicios. Escribe uno en",
     " ",
     {
-      "c": "Definiciones",
+      "t": "button",
       "i": 1,
-      "t": "button"
+      "c": "Definiciones"
     },
     ", o pídeselo a un agente.",
     " ",
     {
-      "c": "Leer la guía",
+      "t": "a",
       "i": 2,
-      "t": "a"
+      "c": "Leer la guía"
     }
   ],
   "5d8d278ff828102d": "Todos los flujos de trabajo",
   "3b0f1659172107e4": "Todos los tipos",
-  "9dfd96ff959515b2": "Agente",
-  "994e0d1af89fc587": [["step"], " · transcripción"],
   "16f1a3f1b6ae2035": "Este hilo ya no existe.",
   "4963c6955bddfb92": "Cargando el hilo…",
   "11dd359b78813cb2": "Ruta de navegación de flujos de trabajo",
   "6dee991a67aeabcf": "Entorno",
-  "aef880ea5764d8c4": "Selecciona primero una ejecución",
   "97c2f81dfd3f97c7": "Los flujos de trabajo están desactivados",
   "6b3d4937bd201f1a": "Ningún entorno conectado",
   "1f4cbbe2dbf718ea": "Conecta un entorno para ver sus ejecuciones de flujos de trabajo.",
-  "f88774b9dfd9adb3": "Junto a la ejecución",
   "2d6107cb78382d08": "Flujos de trabajo",
   "16f7df687349b399": "Definiciones",
   "f0a212aadfe1257b": "Cargando el editor…",
@@ -22199,9 +22067,9 @@
     "Actívalos para este servidor en",
     " ",
     {
-      "c": "Ajustes → Labs",
+      "t": "Link",
       "i": 1,
-      "t": "Link"
+      "c": "Ajustes → Labs"
     },
     "."
   ],
@@ -22284,12 +22152,12 @@
   ],
   "c975133c24d68bb3": [
     {
+      "t": "span",
+      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      },
-      "i": 1,
-      "t": "span"
+      }
     },
     ":",
     " ",
@@ -22375,5 +22243,316 @@
   "8a7fde7c3ead39fc": "Guía de revisión lista",
   "6d7f7e9d1c304fbf": "Falló la guía de revisión",
   "3c0251c48f1b09b1": "Abrir guía",
-  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión"
+  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión",
+  "4cf9f622f256004d": "Falta la carpeta de trabajo",
+  "fcd156036dc2d6e9": "No se pudo cambiar el espacio de trabajo.",
+  "a4c53bf5d0a7ed47": "Carpeta del proyecto actualizada",
+  "89b07083f1587c13": "Espacio de trabajo del hilo actualizado",
+  "e7bd97e7e42f893c": "Elegir una carpeta de trabajo",
+  "39db243430e8a76e": "Usar esta carpeta",
+  "58dcadb35e8e5fce": "Elige una carpeta en el equipo del hilo.",
+  "37217296b2d03faf": "Mover a un proyecto…",
+  "16a8dea865f34121": "Proyecto de destino",
+  "0ee67c40e79362f8": "Falta la carpeta de trabajo",
+  "32cfc1bf9dd250a7": "Cambiar la carpeta del proyecto",
+  "23e7449cfd05fb45": "Elegir carpeta",
+  "9f7c800f44d9f94c": "Continuar sin proyecto",
+  "8c9cb890056dbc1b": "Mover el hilo a un proyecto",
+  "2df76011417604dd": "Este hilo continuará en una carpeta vacía. La conversación se queda aquí.",
+  "9ed416604a3e6a5f": "La conversación sigue en el hilo. Los archivos se quedan en su carpeta actual.",
+  "6837963e9a802a65": "Carpeta actual",
+  "cf13d3cec58613fb": "Sin proyecto",
+  "dbdefddd97dbdbac": "Mover hilo",
+  "1d45e88138b4a837": "Actualización lista para descargar",
+  "f44a122983fb1952": "Actualización lista para instalar",
+  "c8bac68c57d8335f": [
+    "Servidores a",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
+  "ce02217e83bceb77": "Esta imagen de disco está dañada.",
+  "e18015e452847023": "La vista previa admite imágenes de disco con un volumen HFS+.",
+  "9e9790c111ff47b6": "Esta imagen de disco usa APFS, que aún no se puede previsualizar.",
+  "77d412cf9a4857cc": "Esta imagen de disco está cifrada.",
+  "08ec49219b8af68b": "Para listar esta imagen de disco se necesitan más de 128 MB de datos.",
+  "4759a926847895e6": "Esta imagen de disco contiene más de 100.000 entradas.",
+  "329513aa4f6f5551": "Esta imagen de disco usa un formato de compresión que no se puede previsualizar. Se admiten imágenes zlib y ADC.",
+  "9f09c8b236bb151d": "Este archivo está almacenado comprimido y no se puede previsualizar.",
+  "7782481f5c90d8ae": "Preguntas que esperan tu respuesta",
+  "929542200fbf35bf": "Filtrar",
+  "6ab17ee6d574224b": "Filtrar ejecuciones",
+  "d3f471b112c784d1": "Filtrar preguntas",
+  "1f234f546c8cb9d5": "Todos los flujos de trabajo",
+  "1678039af0cea7ea": "Tipo de pregunta",
+  "a38e1ea592180dcf": "Orden",
+  "ac0aa5d12ede894b": "Cargando ejecuciones de flujos de trabajo",
+  "3c5913885f50099a": "Ninguna ejecución coincide con el filtro.",
+  "42db5ac20ca78625": "Ninguna pregunta coincide con el filtro.",
+  "9df234c85ea4dd13": "Ejecuciones",
+  "cf89c8609f7d9be1": "Preguntas",
+  "ddb4eff81475fcdd": "Cerrada en otro lugar",
+  "6e273cbecdaed47a": [["count"], " esperan tu respuesta"],
+  "eea200a1bede92b3": [["count"], " en espera"],
+  "417e75621733422e": [["count"], " respondidas"],
+  "db71c0643c33a4eb": "La ejecución elegida",
+  "1a0156884c000be7": "La pregunta elegida",
+  "e9a2106deb26d981": "Volver a la lista",
+  "f12c220132c148da": "Motivo (r). Acompaña a la respuesta que elijas.",
+  "df319c2f329d9589": "La ejecución",
+  "43940245d18474c4": "Abrir en la web",
+  "5b2d286c615193ef": "Elemento vinculado",
+  "3b1102df77761fb7": "Aquí nada espera tu respuesta.",
+  "6abe01667275d0ab": "Cola vacía.",
+  "98c3e3f0f7430d74": [["count"], " respondidas en esta sesión. "],
+  "ca238566fb4e2e4a": "Atajos de teclado",
+  "4af0894e3bf41cce": "Cargando la ejecución…",
+  "33f61ceb98a7f91d": "Más antiguas primero",
+  "fafb84c35e1cd95d": "Más recientes primero",
+  "7934a79b6cf5cf3e": "Volver a la lista",
+  "5609160185fd6322": [
+    "preguntada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "92b3fd4692be3196": "Esta pregunta se cerró en otro lugar, así que aquí no se puede responder. Pulsa J para ir a la siguiente.",
+  "4533c2667c3e567d": [
+    "Respondida: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". La ejecución sigue sin ti."
+  ],
+  "77073122a060f708": [
+    "Enviando ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "…"
+  ],
+  "04d149d37bd64a45": [
+    "Sin responder: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". No cambió nada; inténtalo de nuevo."
+  ],
+  "0dba2de5d251a13e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " necesita un motivo. Escríbelo y pulsa"
+  ],
+  "6e6338dff630da85": [
+    "¿Responder ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "? Pulsa"
+  ],
+  "5dcc608130058a91": "Puedes leer esta pregunta, pero no responderla aquí.",
+  "5a67b54b4d3b5e88": "Elige con un número y confirma con Enter, o haz clic en una opción.",
+  "2c88228dcf68136f": "Haz clic en una opción, o pulsa Esc y elige con un número.",
+  "a0853e7a9b995cd3": "Volver a la decisión",
+  "1513a15edb785f58": "Volver a la ejecución",
+  "a9daa49a2cea608e": "Volver a la pregunta",
+  "b46c8cabe10d10dc": "Lo que hizo la ejecución",
+  "6bc7d41e095831d3": "Mostrar todo",
+  "fab2b840662befd1": "volver a la decisión",
+  "10adc9b6e0f77f91": "volver a la ejecución",
+  "63b70a451c08e1aa": "volver a la lista",
+  "0bfd940ca0057c26": "desplazar",
+  "4150fabf1c2ab1e0": "sus controles",
+  "80c048a9aa342fd6": "mover",
+  "ad54b42fb39e5444": "moverse entre controles",
+  "88e1a60a5763ae49": "pulsar",
+  "6ae2c21c8ce9a9be": "elegir una opción",
+  "ed21071d64e5b294": "confirmar",
+  "de36e8073b449873": "cancelar",
+  "de83551dc1d3e27f": "abrir elemento vinculado",
+  "0f2d3267c005ee86": "motivo",
+  "e5f0a740f34abf81": "abrir ejecución",
+  "b64bad46b0393fcc": "leer la ejecución",
+  "8779da9f65deb1b4": "filtrar",
+  "baafd874834e2074": "Ir a la decisión",
+  "5b89593fcd070edf": "puede estar atascado",
+  "1cc2901cea59419c": "Cómo mostrar los flujos de trabajo",
+  "5a91caa9e89d9378": "Definiciones",
+  "bf25ea7a59cfa33d": "Te necesitan",
+  "ff20ebd6cbe36638": "Todas las ejecuciones",
+  "cfb5a6c51e948b3f": "Este enlace no indica de qué ejecución proviene.",
+  "c39d3d15fe08b066": "Esta ejecución ya no lo incluye.",
+  "e9afc8b777d5ad22": "Esta ejecución no está aquí",
+  "145e1f7503ba3b2c": [
+    "Este entorno no tiene ninguna ejecución con ese enlace.",
+    " ",
+    {
+      "t": "button",
+      "i": 1,
+      "c": "Volver a las ejecuciones"
+    }
+  ],
+  "53df0600313b6fc3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ejecución"],
+        "other": [["count"], " ejecuciones"]
+      }
+    ]
+  ],
+  "032890dd9de2a6a3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " más espera fuera de este filtro."],
+        "other": [["count"], " más esperan fuera de este filtro."]
+      }
+    ]
+  ],
+  "5f35cdb6701a255d": "Automático",
+  "01fd55c73863a18a": "Cargando ejecuciones de CI…",
+  "64a09a56559b0ece": "Restablecer valores predeterminados de Vim",
+  "32e1fa52b24c152d": "Configuración del editor…",
+  "43120b9b9b90cf9e": "Usar editor predeterminado",
+  "cfcdc3e647fdb6e6": "No hay ejecuciones de CI para esta revisión.",
+  "7ec77552b23146fd": "All checks skipped",
+  "1b68463a8288d515": "Choose a shortcut or press Esc to cancel.",
+  "5ecfd0af748ec995": "Editor environment",
+  "1fee660d961cf3c1": "Close conversation search",
+  "7f4c6229484d3766": "Rerun this job and dependent jobs",
+  "18e5707fbb0bbd10": "Unable to copy screenshot",
+  "66debabfadaee722": "Separa las pulsaciones con espacios y las alternativas con comas. Usa mayúsculas para Mayús, como G. Las teclas vacías desactivan un comando. Vim tiene prioridad sobre los atajos normales solo en los modos seleccionados.",
+  "63f9e214ad792579": "Dismiss disk space warning",
+  "6aa7231b3e297895": "Neovim (Terminal) requires a desktop app with terminal editor support.",
+  "82bdd47d7856a90f": "No se han comunicado trabajos.",
+  "6f697fefbc14c702": "Request review",
+  "c329522e4e9e7f74": "Sequence timeout, milliseconds",
+  "a341f88bfb08f05f": "Editor preferido",
+  "1e37b3ac3ed41ce2": "Se guarda en este cliente para todos los entornos conectados. La edición de instrucciones no cambia.",
+  "b096f99fa2992387": "Enable Vim navigation",
+  "e5d3dcbdb82efc71": "Neovim executable",
+  "eadfc57f78c59bdf": "Volver a buscar",
+  "fdb7dbb6607d8601": "Earlier history loading paused",
+  "808c1eb03d0af427": "Volver a ejecutar",
+  "9957a644baf78707": "No hay editores disponibles",
+  "d94bf13a2473cbf4": "Preferred editor and Neovim terminal",
+  "64c9030ff47992f1": "Request or re-request a review",
+  "f4f15cb6d23bc390": "Rerun requested",
+  "2ac7c780d46c98dd": "Editores",
+  "c128b5c2f828a685": [
+    ["free"],
+    " free (",
+    ["percent"],
+    "%) on ",
+    ["path"],
+    ". T3 Code stops working when the disk fills."
+  ],
+  "2d18ad81facfa245": "Neovim (Terminal)",
+  "991d16c4ea22d38f": "Rerun failed",
+  "91cd398397ed5dc6": "Rerun all",
+  "5469825269e0bda2": "Re-request review",
+  "3b0ddded2f4791de": "Actualizar CI",
+  "26d330eeb3700e4d": "Editors",
+  "79e7cde9a3c380b3": "Hay más trabajos disponibles en el servidor.",
+  "8f014c95fd86c768": "Mostrar guía de teclas pendientes",
+  "35717315b7ae851a": "Configurar un entorno SSH",
+  "daa09941f976c800": "Unable to open CI details",
+  "91bd64cf12286f3f": ["Overrides ", ["commands"], " in the selected modes."],
+  "960bf1ab98350273": [
+    "Installed at ",
+    ["path"],
+    ". Its folder was added to your user PATH. Other t3 commands may take precedence. Run this full path to use the desktop version."
+  ],
+  "9d4fc9ec8ffa1414": "T3 Code will restart and reconnect SSH environments using the selected keys, agent, and host configuration. Running SSH sessions will be interrupted.",
+  "1bdf7a9c3fc89187": "Windows OpenSSH",
+  "598d7d95bd6060b7": "Change SSH credentials?",
+  "832645fa8d8d06ab": "Press Esc to close.",
+  "0b4bcb5486c7de76": "Cerrar ayuda",
+  "9f05fb74d8e62d41": "Restart and change",
+  "2cfc70da972805e7": "Preferred editor",
+  "04472db188a2b91f": "Cargando trabajos…",
+  "77078e538d0e62cc": "Checking Neovim…",
+  "f5fe70a93e20f4ae": "Vim navigation",
+  "5b45aae533546495": "⌘/Ctrl Intro para guardar",
+  "6fc6d771153bc891": "Search conversation",
+  "bd842185122e79b7": "Se muestran las ejecuciones más recientes. Hay más en el servidor.",
+  "8295d947d25514f8": "Search conversation; Enter to search, Esc to cancel",
+  "decfd9f93a94adef": "Cargar más historial",
+  "0650b0ab7b62e7c4": ["Low disk space on ", ["environment"]],
+  "ba884cab906c1e13": "Terminal en este equipo",
+  "8f155a27ec1b4495": "Requesting rerun…",
+  "04bfb349f6026af3": "Could not check Neovim.",
+  "e1550ee92a5b59bb": "SSH credentials",
+  "11218e4bf45dd175": "Personalizar atajos de Vim",
+  "3e4a335695e3c820": "Absolute path; leave empty to detect automatically",
+  "8dade244ff2c2ce2": "Terminal editor settings",
+  "ac0e075534603a51": "Unable to open editor",
+  "a2379f0ccbc7812e": "Filter Vim shortcuts",
+  "ab9f8ce2f52088a2": "Unable to rerun CI",
+  "43db3e2365a93f6d": "Elige cómo se abren los proyectos y archivos en este cliente. La selección de editor se aplica al entorno elegido.",
+  "70370018771870ac": "Start with files expanded or collapsed when opening diffs or a pull request's Code tab. Files you have marked viewed stay collapsed.",
+  "bdf4204abf9a1651": "Windows OpenSSH",
+  "15715167a5002ad7": ["Disk almost full on ", ["environment"]],
+  "ee6c7830e30f9107": "Connect the environment to check Neovim.",
+  "3272e4d15689de0e": "Navegación Vim",
+  "a98d3b41b09e918d": [
+    ["query"],
+    ": ",
+    ["current"],
+    "/",
+    ["total"],
+    " matches",
+    [
+      "history",
+      "select",
+      {
+        "other": "",
+        "paused": " · earlier messages not searched yet",
+        "searching": " · searching earlier messages…"
+      }
+    ],
+    [
+      "unavailable",
+      "select",
+      {
+        "no": "",
+        "other": "",
+        "yes": " · history unavailable; results are incomplete"
+      }
+    ]
+  ],
+  "400332c710cab6ac": "Checks",
+  "508cd97aa6a5711f": "Windows Terminal (no disponible)",
+  "e49becdfbfb68798": "Guide delay, milliseconds",
+  "bf8e19eb4fb1fac1": "Se solicitó tu revisión",
+  "d90d7483764bcf7e": "Loading the start of the conversation…",
+  "16e8ae05cce0c640": "Could not save editor settings.",
+  "e6a4804dd3daa25a": "The editor could not be opened.",
+  "d4effad6cd34f3ef": "The host refused the rerun.",
+  "eb7f94ca75ae3649": "Volver a buscar Neovim",
+  "f5323535bd497056": "Ejecutable de Neovim en este entorno (opcional)",
+  "cc5d2f5ce8ee576e": "Entorno",
+  "760ac430ec9198ff": "La guía permanece abierta hasta que elijas un comando o canceles. El tiempo límite de secuencia se aplica a los recuentos y atajos sin guía.",
+  "3e643a517d9bc276": "Cancel request",
+  "b2e33ac7b1171176": "Vim shortcuts",
+  "f99ab6fdb3d7c84f": "Choose where SSH reads your keys, agent, and host configuration. T3 Code restarts when this changes.",
+  "c95b11dfa1091d36": "Could not save Vim preferences",
+  "92978033a8be4f83": "Ejecuciones de CI"
 }
