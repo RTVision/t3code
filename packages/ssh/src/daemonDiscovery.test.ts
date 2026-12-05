@@ -129,7 +129,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32").each(["node", "
       });
     });
 
-    it("reuses the daemon port when the recorded child has exited", async ({ signal }) => {
+    it("refuses a live listener on the daemon port after the recorded child has exited", async ({
+      signal,
+    }) => {
       await fixture(async (home, pid, port) => {
         await NodeFSP.writeFile(
           NodePath.join(home, ".t3/runtime/server-runtime.json"),
@@ -140,8 +142,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32").each(["node", "
             origin: `http://127.0.0.1:${port}`,
           }),
         );
-        const result = await launch(home, signal);
-        expect(JSON.parse(result.stdout)).toEqual({ remotePort: port, serverKind: "external" });
+        await expect(launch(home, signal)).rejects.toMatchObject({
+          stderr: expect.stringContaining("daemon is restarting its server"),
+        });
       });
     });
 
@@ -200,23 +203,6 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32").each(["node", "
         const result = await launch(home, signal);
         expect(JSON.parse(result.stdout)).toEqual({ remotePort: port, serverKind: "external" });
         expect(await NodeFSP.readFile(NodePath.join(dir, "managed"), "utf8")).toBe("external\n");
-      });
-    });
-
-    it("keeps a previously selected external server external when it is unavailable", async ({
-      signal,
-    }) => {
-      await fixture(async (home) => {
-        await NodeFSP.writeFile(NodePath.join(home, ".t3/ssh-launch/test/managed"), "external\n");
-        await NodeFSP.writeFile(NodePath.join(home, ".t3/ssh-launch/test/port"), "1\n");
-        await expect(launch(home, signal)).rejects.toMatchObject({
-          stderr: expect.stringContaining("external T3 server is unavailable"),
-        });
-        await expect(
-          NodeFSP.stat(NodePath.join(home, ".t3/ssh-launch/test/pid")),
-        ).rejects.toMatchObject({
-          code: "ENOENT",
-        });
       });
     });
 

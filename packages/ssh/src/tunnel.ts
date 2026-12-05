@@ -8,6 +8,7 @@ import type {
   DesktopSshEnvironmentTarget,
 } from "@t3tools/contracts";
 import { waitForHttpReady as waitForHttpReadyShared } from "@t3tools/shared/httpReadiness";
+import { redactConfiguredUrl } from "@t3tools/shared/httpObservability";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { T3_NPM_PACKAGE, T3_NPM_REGISTRY } from "@t3tools/shared/releasePackage";
 import { cliReleaseDownloadBaseUrl } from "@t3tools/shared/cliRelease";
@@ -527,6 +528,7 @@ fi
 T3_RELEASE_BASE_URL=@@T3_RELEASE_BASE_URL@@
 T3_NPM_PACKAGE=@@T3_NPM_PACKAGE@@
 T3_NPM_REGISTRY=@@T3_NPM_REGISTRY@@
+T3_RELEASE_BASE_URL_SHOWN=@@T3_RELEASE_BASE_URL_SHOWN@@
 T3_RUNTIME_DIR="$HOME/.t3/runtime/versions/$T3_ARCHIVE_VERSION"
 T3_USE_NODE=false
 t3_npm_ready() {
@@ -598,7 +600,7 @@ if ! t3_runtime_ready; then
     elif command -v wget >/dev/null 2>&1; then wget -q --timeout=30 --tries=1 "$1" -O "$2"
     else printf 'Remote host needs curl or wget to download %s.\\n' "$T3_ARCHIVE" >&2; return 1
     fi || {
-      printf 'Could not download t3 %s from %s. If this host cannot reach it, install it with npm install -g --registry=https://npm-registry.rtvision.com/ @rtvision/t3@%s.\\n' "$T3_ARCHIVE_VERSION" "$1" "$T3_ARCHIVE_VERSION" >&2
+      printf 'Could not download t3 %s from %s. If this host cannot reach it, install it with npm install -g --registry=https://npm-registry.rtvision.com/ @rtvision/t3@%s.\\n' "$T3_ARCHIVE_VERSION" "$T3_RELEASE_BASE_URL_SHOWN" "$T3_ARCHIVE_VERSION" >&2
       return 1
     }
   }
@@ -654,11 +656,33 @@ fi
 exec "$T3_RUNTIME_DIR/t3" "$@"
 `;
 
-// kill -0 also passes for a zombie, a reused PID and, on Linux, a thread ID,
-// which ps does not list. Only the serve command the launcher started counts;
-// where ps cannot look up a PID at all, trust kill -0.
-const REMOTE_MANAGED_SERVER_RUNNING_SCRIPT = `managed_server_running() {
+// kill -0 also passes for a zombie, a thread ID, and for root any account's process, so a PID
+// counts only while both its real and effective uid are this account's: ps, else /proc
+// (BusyBox ps has no -p), else not at all. A managed server must also run the serve command.
+const REMOTE_MANAGED_SERVER_RUNNING_SCRIPT = `pid_ours() {
   [ -n "$1" ] && kill -0 "$1" 2>/dev/null || return 1
+  OWN_UID="$(id -u 2>/dev/null || true)"
+  [ -n "$OWN_UID" ] || return 1
+  if OWNER_STAT="$(ps -o stat= -p "$1" 2>/dev/null)" &&
+    OWNER_UID="$(ps -o ruid= -o uid= -p "$1" 2>/dev/null)"; then
+    case "$OWNER_STAT" in
+      "" | *Z*) return 1 ;;
+    esac
+  elif [ -r "/proc/$1/status" ]; then
+    OWNER_STAT="$(sed -n 's/^State:[[:space:]]*\\([A-Za-z]\\).*/\\1/p' "/proc/$1/status" 2>/dev/null || true)"
+    OWNER_UID="$(sed -n 's/^Uid:[[:space:]]*\\([0-9]*\\)[[:space:]]*\\([0-9]*\\).*/\\1 \\2/p' "/proc/$1/status" 2>/dev/null || true)"
+    # A thread has a status file too, under its process's Tgid.
+    [ "$(sed -n 's/^Tgid:[[:space:]]*//p' "/proc/$1/status" 2>/dev/null || true)" = "$1" ] || return 1
+    case "$OWNER_STAT" in
+      "" | Z | X) return 1 ;;
+    esac
+  else
+    return 1
+  fi
+  [ "$(printf '%s' "$OWNER_UID" | tr -s '[:space:]' ' ' | sed 's/^ //; s/ $//')" = "$OWN_UID $OWN_UID" ]
+}
+managed_server_running() {
+  pid_ours "$1" || return 1
   if MANAGED_ARGS="$(ps -ww -o args= -p "$1" 2>/dev/null)"; then
     case "$MANAGED_ARGS" in
       *" serve --host 127.0.0.1 --port "[0-9]*) return 0 ;;
@@ -916,9 +940,15 @@ fi
 DEFAULT_RUNTIME_PID=""
 DEFAULT_REMOTE_PORT=""
 ADOPTED_PID=""
-if [ -n "$DEFAULT_RUNTIME_INFO" ]; then
+if [ -n "$DEFAULT_RUNTIME_INFO" ] && pid_ours "\${DEFAULT_RUNTIME_INFO%% *}"; then
   DEFAULT_RUNTIME_PID="\${DEFAULT_RUNTIME_INFO%% *}"
   DEFAULT_REMOTE_PORT="\${DEFAULT_RUNTIME_INFO#* }"
+elif [ -n "$SERVICE_RUNTIME_INFO" ]; then
+  printf 'The T3 daemon is restarting its server on the remote host. Retry after the server has started.\\n' >&2
+  exit 1
+else
+  # Once its server is gone, another OS account can listen on the recorded port.
+  DEFAULT_RUNTIME_INFO=""
 fi
 # The managed server runs on the default home, so it writes the default
 # runtime file too. When that file names the PID this launcher recorded as
@@ -991,10 +1021,8 @@ if [ "$REMOTE_MANAGED" = "external" ]; then
   # it again could catch a momentary stall and launch a second server beside it.
   if server_running "$ADOPTED_PID"; then
     :
-  elif [ -z "$REMOTE_PORT" ] || ! wait_ready "@@T3_REUSE_READY_TIMEOUT_MS@@"; then
-    # Only a server adopted during this launch can be known to have exited.
-    # A remembered external server or a daemon still owns its home.
-    if [ -z "$ADOPTED_PID" ] || [ -n "$SERVICE_RUNTIME_INFO" ]; then
+  else
+    if [ -n "$SERVICE_RUNTIME_INFO" ]; then
       printf 'The external T3 server is unavailable. Retry after it has restarted.\\n' >&2
       exit 1
     fi
@@ -1253,6 +1281,9 @@ export function buildRemoteT3RunnerScript(input?: RemoteT3RunnerOptions): string
       T3_NPM_PACKAGE: shellSingleQuote(T3_NPM_PACKAGE),
       T3_NPM_REGISTRY: shellSingleQuote(T3_NPM_REGISTRY),
       T3_RELEASE_BASE_URL: shellSingleQuote(releaseBaseUrl),
+      // The download error reaches the desktop's error and trace, so it names the mirror
+      // without its credentials.
+      T3_RELEASE_BASE_URL_SHOWN: shellSingleQuote(redactConfiguredUrl(releaseBaseUrl)),
       T3_ARCHIVE_LOCK_WAIT_SECONDS: String(REMOTE_ARCHIVE_LOCK_WAIT_SECONDS),
       T3_ARCHIVE_DOWNLOAD_SECONDS: String(REMOTE_ARCHIVE_DOWNLOAD_SECONDS),
       T3_ARCHIVE_CHECKSUMS_SECONDS: String(REMOTE_ARCHIVE_CHECKSUMS_SECONDS),
@@ -2423,24 +2454,28 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
         answered = true;
       });
       const client = yield* HttpClient.HttpClient;
-      const readiness = yield* Effect.exit(
-        waitForHttpReady({
-          baseUrl: entry.httpBaseUrl,
-          timeoutMs: SSH_TUNNEL_READY_PROBE_TIMEOUT_MS,
-        }).pipe(
-          Effect.provideService(
-            HttpClient.HttpClient,
-            client.pipe(
-              HttpClient.transform((request) =>
-                request.pipe(
-                  Effect.tap(() => markAnswered),
-                  Effect.tapError(() => markAnswered),
+      // An exited forward no longer owns its local port.
+      const sshRunning = yield* entry.isForwardRunning;
+      const readiness = sshRunning
+        ? yield* Effect.exit(
+            waitForHttpReady({
+              baseUrl: entry.httpBaseUrl,
+              timeoutMs: SSH_TUNNEL_READY_PROBE_TIMEOUT_MS,
+            }).pipe(
+              Effect.provideService(
+                HttpClient.HttpClient,
+                client.pipe(
+                  HttpClient.transform((request) =>
+                    request.pipe(
+                      Effect.tap(() => markAnswered),
+                      Effect.tapError(() => markAnswered),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      );
+          )
+        : Exit.fail(new SshReadinessError({ message: "The SSH tunnel process exited." }));
       if (Exit.isSuccess(readiness)) return entry;
       if (yield* entry.isReconnecting) {
         yield* awaitReady;
@@ -2504,7 +2539,6 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
         ),
         Effect.onExit((exit) =>
           (Exit.isSuccess(exit) ? Effect.void : releaseRemoteServerLease(remoteServerLease)).pipe(
-            Effect.andThen(Deferred.done(result, exit)),
             Effect.andThen(
               Effect.sync(() => {
                 if (pendingTunnelEntries.get(key) === pendingEntry) {
@@ -2512,6 +2546,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
                 }
               }),
             ),
+            Effect.andThen(Deferred.done(result, exit)),
             Effect.andThen(Deferred.succeed(settled, undefined)),
           ),
         ),
