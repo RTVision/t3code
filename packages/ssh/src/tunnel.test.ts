@@ -756,6 +756,7 @@ describe("ssh tunnel scripts", () => {
         { mode: 0o755 },
       );
       NodeFS.writeFileSync(NodePath.join(bin, "curl"), "#!/bin/sh\nexit 22\n", { mode: 0o755 });
+      stubRunnerNpm(bin);
       const runner = NodePath.join(root, "run-t3.sh");
       NodeFS.writeFileSync(
         runner,
