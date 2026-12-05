@@ -4034,6 +4034,15 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           forStop
             ? sql`
         UNION
+        -- A rolled-back run no longer represents the background work Stop can reach.
+        SELECT run_id FROM (
+          SELECT run_id
+          FROM orchestration_v2_projection_runs
+          WHERE thread_id = ${threadId} AND status NOT IN ('queued', 'rolled_back')
+          ORDER BY ordinal DESC
+          LIMIT 1
+        )
+        UNION
         SELECT run_id
         FROM orchestration_v2_projection_runs
         WHERE thread_id = ${threadId}

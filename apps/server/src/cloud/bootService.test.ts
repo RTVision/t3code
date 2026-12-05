@@ -1962,6 +1962,8 @@ process.disconnect();
         undefined,
         undefined,
         undefined,
+        undefined,
+        undefined,
         path.join(linked, "packages", "app"),
       ).pipe(
         Effect.provideService(HostProcess.WorkingDirectory, path.join(project, "packages", "app")),
