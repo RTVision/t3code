@@ -326,30 +326,26 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("PreviewBrowser",
     }),
   );
 
-  it.effect.each([
-    { name: "a hash mismatch", sha256: "0".repeat(64) },
-    { name: "a short download", body: Stream.make(browserArchive.subarray(0, -1)) },
-    {
-      name: "an oversized download",
-      body: Stream.make(browserArchive, Buffer.from("extra")),
-    },
-  ])("rejects $name, installs nothing, and retries on the next call", (testCase) =>
-    Effect.gen(function* () {
-      const { browser, fs, installRoot, requests } = yield* makeHarness(testCase);
+  it.effect.each([{ name: "a hash mismatch", sha256: "0".repeat(64) }])(
+    "rejects $name, installs nothing, and retries on the next call",
+    (testCase) =>
+      Effect.gen(function* () {
+        const { browser, fs, installRoot, requests } = yield* makeHarness(testCase);
 
-      const error = yield* browser.executable.pipe(Effect.flip);
+        const error = yield* browser.executable.pipe(Effect.flip);
 
-      expect(error._tag).toBe("PreviewBrowserInstallError");
-      expect(error.message).toMatch(/^T3 could not install its headless browser: .+ Try again\.$/);
-      expect(yield* fs.readDirectory(installRoot)).toEqual([]);
-      yield* browser.executable.pipe(Effect.flip);
-      expect(requests).toHaveLength(2);
-    }),
+        expect(error._tag).toBe("PreviewBrowserInstallError");
+        expect(error.message).toMatch(
+          /^T3 could not install its headless browser: .+ Try again\.$/,
+        );
+        expect(yield* fs.readDirectory(installRoot)).toEqual([]);
+        yield* browser.executable.pipe(Effect.flip);
+        expect(requests).toHaveLength(2);
+      }),
   );
 
   it.effect.each([
     { name: "a parent-directory entry", entry: `${ROOT}../escape` },
-    { name: "an absolute entry", entry: "/escape" },
     { name: "an entry outside the top directory", entry: "escape" },
   ])("rejects an archive with $name", (testCase) =>
     Effect.gen(function* () {

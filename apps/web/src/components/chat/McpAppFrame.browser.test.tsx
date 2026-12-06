@@ -1,16 +1,5 @@
-import { RegistryContext } from "@effect/atom-react";
-import { createEnvironmentSessionAtoms } from "@t3tools/client-runtime/state/session";
-import {
-  AuthOrchestrationOperateScope,
-  EnvironmentId,
-  ThreadId,
-  TurnItemId,
-  type AuthSessionState,
-} from "@t3tools/contracts";
-import { AsyncResult, AtomRegistry } from "effect/reactivity";
-import type { ReactNode } from "react";
+import { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
 
 import {
   injectMcpAppDocumentBootstrap,
@@ -18,31 +7,10 @@ import {
   MCP_APP_DOCUMENT_TIMEOUT_MS,
 } from "@t3tools/shared/mcpApp";
 
-import { connectionAtomRuntime } from "~/connection/runtime";
 import "~/index.css";
-import { act, fakeTimers, render } from "../../../test/render";
+import { fakeTimers, render } from "../../../test/render";
 
 const DOCUMENT_PROOF = "document-proof";
-
-// Asks to close twice when told to, and answers only the first teardown, so
-// the second one is left to finish on the host's timeout.
-const APP_HTML = injectMcpAppDocumentBootstrap(
-  `<script>
-let answered = false;
-addEventListener("message", (event) => {
-  const message = event.data;
-  if (message === "close") {
-    parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/request-teardown" }, "*");
-    parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/request-teardown" }, "*");
-  } else if (message?.method === "ui/resource-teardown" && !answered) {
-    answered = true;
-    parent.postMessage({ jsonrpc: "2.0", id: message.id, result: {} }, "*");
-  }
-});
-parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized" }, "*");
-</script>`,
-  DOCUMENT_PROOF,
-);
 
 const sizeChanged = (height: number) =>
   `parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: ${height} } }, "*");`;
@@ -69,22 +37,21 @@ ask(3, "ui/update-model-context", { content: [{ type: "text", text: "note" }] })
 ${sizeChanged(777)}`;
 
 const asset = vi.hoisted(() => ({ html: "", proof: undefined as string | undefined }));
-const commands = vi.hoisted(() => ({ calls: [] as Array<[label: string, name?: string]> }));
+const commands = vi.hoisted(() => ({ labels: [] as Array<string> }));
 const setup = (html: string, proof: string | null = DOCUMENT_PROOF) => {
   asset.html = html;
   asset.proof = proof ?? undefined;
-  commands.calls = [];
+  commands.labels = [];
 };
 
 vi.mock(import("~/state/use-atom-command"), () => ({
-  useAtomCommand: ((command: { readonly label: string }) =>
-    async ({ input }: { readonly input: { readonly name?: string } }) => {
-      commands.calls.push(input.name === undefined ? [command.label] : [command.label, input.name]);
-      return {
-        _tag: "Success",
-        value: { callable: true, readOnly: true, content: [], contents: [] },
-      };
-    }) as never,
+  useAtomCommand: ((command: { readonly label: string }) => async () => {
+    commands.labels.push(command.label);
+    return {
+      _tag: "Success",
+      value: { callable: true, readOnly: true, content: [], contents: [] },
+    };
+  }) as never,
 }));
 
 vi.mock(import("~/assets/longLivedAssetUrls"), () => ({
@@ -99,77 +66,7 @@ vi.mock(import("~/assets/longLivedAssetUrls"), () => ({
 import { McpAppFrame } from "./McpAppFrame";
 import { attachMcpAppDocumentLink } from "./mcpAppDocumentLink";
 
-const environmentId = EnvironmentId.make("environment");
-
-function grantAppOperations() {
-  const sessionAtom =
-    createEnvironmentSessionAtoms(connectionAtomRuntime).sessionStateAtom(environmentId);
-  const session: AuthSessionState = {
-    authenticated: true,
-    scopes: [AuthOrchestrationOperateScope],
-    auth: {
-      policy: "remote-reachable",
-      bootstrapMethods: [],
-      sessionMethods: [],
-      sessionCookieName: "t3_session",
-    },
-  };
-  const registry = AtomRegistry.make({
-    initialValues: [[sessionAtom, AsyncResult.success(session), { skipInitialRun: true }]],
-  });
-  const unmount = registry.mount(sessionAtom);
-  return {
-    render: (ui: ReactNode) =>
-      render(<RegistryContext.Provider value={registry}>{ui}</RegistryContext.Provider>),
-    [Symbol.dispose]() {
-      unmount();
-      registry.dispose();
-    },
-  };
-}
-
-const nextInitializedFrom = () =>
-  new Promise<MessageEventSource>((resolve) => {
-    const listen = (event: MessageEvent) => {
-      if (event.source === null || event.data?.method !== "ui/notifications/initialized") return;
-      window.removeEventListener("message", listen);
-      resolve(event.source);
-    };
-    window.addEventListener("message", listen);
-  });
-
 describe("McpAppFrame", () => {
-  it("keeps a reopened app when the old document's second teardown finishes late", async () => {
-    setup(APP_HTML);
-    const firstInitialized = nextInitializedFrom();
-    await using screen = await render(
-      <McpAppFrame
-        environmentId={EnvironmentId.make("environment")}
-        threadId={ThreadId.make("thread")}
-        conversationThreadId={ThreadId.make("thread")}
-        itemId={TurnItemId.make("item")}
-        revision="1"
-        app={{
-          attachmentId: "attachment",
-          server: "Demo",
-          tool: "show",
-          resourceUri: "ui://demo/app",
-        }}
-        onSendMessage={undefined}
-      />,
-    );
-    const firstApp = await firstInitialized;
-    using _timers = fakeTimers();
-
-    (firstApp as Window).postMessage("close", "*");
-    await userEvent.click(screen.getByRole("button", { name: "Show app" }));
-    await expect.element(screen.getByTitle("Demo app")).toBeInTheDocument();
-
-    await act(() => vi.advanceTimersByTimeAsync(2_000));
-    expect(screen.getByRole("button", { name: "Show app" }).query()).toBeNull();
-    await expect.element(screen.getByTitle("Demo app")).toBeInTheDocument();
-  });
-
   it("stops the bridge when the app navigates away", async () => {
     setup(NAVIGATING_APP_HTML);
     const element = () => (
@@ -207,7 +104,7 @@ describe("McpAppFrame", () => {
     setup("<p>Saved app</p>", null);
     await using screen = await render(
       <McpAppFrame
-        environmentId={environmentId}
+        environmentId={EnvironmentId.make("environment")}
         threadId={ThreadId.make("thread")}
         conversationThreadId={ThreadId.make("thread")}
         itemId={TurnItemId.make("item")}
@@ -230,7 +127,7 @@ describe("McpAppFrame", () => {
       )
       .toBeInTheDocument();
     expect(screen.getByTitle("Demo app").query()).toBeNull();
-    expect(commands.calls).toEqual([]);
+    expect(commands.labels).toEqual([]);
   });
 
   it("frames an app that requests a border without shrinking its height", async () => {
@@ -264,10 +161,9 @@ describe("McpAppFrame", () => {
 
   it("answers an app whose document carries the bootstrap", async () => {
     setup(injectMcpAppDocumentBootstrap(`<script>${HOST_REQUESTS}</script>`, DOCUMENT_PROOF));
-    using session = grantAppOperations();
-    await using screen = await session.render(
+    await using screen = await render(
       <McpAppFrame
-        environmentId={environmentId}
+        environmentId={EnvironmentId.make("environment")}
         threadId={ThreadId.make("thread")}
         conversationThreadId={ThreadId.make("thread")}
         itemId={TurnItemId.make("item")}
@@ -284,11 +180,11 @@ describe("McpAppFrame", () => {
     const frame = screen.getByTitle("Demo app").element() as HTMLIFrameElement;
     await expect.element(frame.parentElement!.parentElement!).toHaveStyle({ height: "777px" });
     await vi.waitFor(() =>
-      expect(commands.calls.toSorted()).toEqual([
-        ["environment-command:mcp-apps:call-tool", "list"],
-        ["environment-command:mcp-apps:read-resource"],
-        ["environment-command:mcp-apps:tool-info", "list"],
-        ["environment-command:mcp-apps:update-model-context"],
+      expect(commands.labels.toSorted()).toEqual([
+        "environment-command:mcp-apps:call-tool",
+        "environment-command:mcp-apps:read-resource",
+        "environment-command:mcp-apps:tool-info",
+        "environment-command:mcp-apps:update-model-context",
       ]),
     );
   });

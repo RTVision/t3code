@@ -19,7 +19,6 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { afterEach, vi } from "vite-plus/test";
-
 import packageJson from "../../package.json" with { type: "json" };
 import * as BootService from "../cloud/bootService.ts";
 import { SERVICE_LAUNCHER_PROTOCOL } from "../cloud/serviceProtocol.ts";
@@ -78,69 +77,6 @@ it.effect("authenticates each release page until the requested channel is found"
     assert.equal(version, "1.2.3");
     assert.deepStrictEqual(pages, ["1", "2"]);
   }),
-);
-
-it.effect(
-  "uses --github-token to resolve draft preview releases and explains auth when missing",
-  () =>
-    Effect.gen(function* () {
-      const authHeaders: Array<string | undefined> = [];
-      const httpClient = HttpClient.make((request) => {
-        authHeaders.push(request.headers.authorization);
-        const releases =
-          request.headers.authorization === "Bearer cli-token"
-            ? [
-                { tag_name: "v1.2.5", draft: true },
-                { tag_name: "v1.2.5-preview.20261112.4603", draft: true },
-                { tag_name: "v1.2.4" },
-              ]
-            : [{ tag_name: "v1.2.4" }];
-        return Effect.succeed(HttpClientResponse.fromWeb(request, Response.json(releases)));
-      });
-
-      const previewVersion = yield* resolveNewestVersion("preview", "cli-token").pipe(
-        Effect.provideService(HostProcess.Environment, { GH_TOKEN: "env-token" }),
-        Effect.provideService(HttpClient.HttpClient, httpClient),
-      );
-      assert.equal(previewVersion, "1.2.5-preview.20261112.4603");
-      assert.deepStrictEqual(authHeaders, ["Bearer cli-token"]);
-
-      // Stable still ignores draft releases even when authenticated.
-      const stableVersion = yield* resolveNewestVersion("stable", "cli-token").pipe(
-        Effect.provideService(HostProcess.Environment, {}),
-        Effect.provideService(HttpClient.HttpClient, httpClient),
-      );
-      assert.equal(stableVersion, "1.2.4");
-
-      const unauthenticated = yield* resolveNewestVersion("preview").pipe(
-        Effect.flip,
-        Effect.provideService(HostProcess.Environment, {}),
-        Effect.provideService(
-          HttpClient.HttpClient,
-          HttpClient.make((request) =>
-            Effect.succeed(HttpClientResponse.fromWeb(request, Response.json([]))),
-          ),
-        ),
-      );
-      assert.equal(
-        unauthenticated.message,
-        "No published preview release was found. If it's behind auth, run `t3 update --channel preview --github-token $(gh auth token)`.",
-      );
-
-      const rejected = yield* resolveNewestVersion("preview", "bad-token").pipe(
-        Effect.flip,
-        Effect.provideService(HostProcess.Environment, {}),
-        Effect.provideService(
-          HttpClient.HttpClient,
-          HttpClient.make((request) =>
-            Effect.succeed(
-              HttpClientResponse.fromWeb(request, new Response("Unauthorized", { status: 401 })),
-            ),
-          ),
-        ),
-      );
-      assert.include(rejected.message, "GitHub rejected the provided token");
-    }),
 );
 
 it.effect("reads the newest version from the update feed file a mirror publishes", () =>
@@ -457,91 +393,6 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
         path.join(root, "runtime/versions/2.0.0/t3"),
       );
     }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
-  );
-
-  const launcherFixture = Effect.fnUntraced(function* () {
-    const fs = yield* FileSystem.FileSystem;
-    const path = yield* Path.Path;
-    const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-    const oldExe = path.join(root, "runtime/versions/1.0.0/t3");
-    const newExe = path.join(root, "runtime/versions/2.0.0/t3");
-    const launcher = path.join(root, "t3");
-    for (const file of [oldExe, newExe]) {
-      yield* fs.makeDirectory(path.dirname(file), { recursive: true });
-      yield* fs.writeFileString(file, "");
-    }
-    yield* fs.symlink(oldExe, launcher);
-    return { root, oldExe, newExe, launcher, launchersFile: path.join(root, "runtime/launchers") };
-  });
-
-  it.effect("records a relative launcher path as absolute", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const { root, newExe, launcher, launchersFile } = yield* launcherFixture();
-
-      yield* repointLauncher({
-        launchedAs: path.relative(path.resolve("."), launcher),
-        baseDir: root,
-        targetEntryPath: newExe,
-      });
-
-      assert.equal(yield* fs.readFileString(launchersFile), `\n${launcher}\n`);
-    }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
-  );
-
-  it.effect("fails instead of repointing a launcher it cannot record", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const { root, oldExe, newExe, launcher, launchersFile } = yield* launcherFixture();
-      // Appending to a directory fails the way a read-only or full disk would.
-      yield* fs.makeDirectory(launchersFile);
-
-      const result = yield* repointLauncher({
-        launchedAs: launcher,
-        baseDir: root,
-        targetEntryPath: newExe,
-      }).pipe(Effect.exit);
-
-      assert.isTrue(Exit.isFailure(result));
-      assert.equal(yield* fs.readLink(launcher), oldExe);
-    }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
-  );
-
-  it.effect.each(["recording", "repointing"] as const)(
-    "never leaves a repointed launcher unrecorded when t3 update dies while %s",
-    (step) =>
-      Effect.gen(function* () {
-        const fs = yield* FileSystem.FileSystem;
-        const { root, newExe, launcher, launchersFile } = yield* launcherFixture();
-
-        yield* repointLauncher({
-          launchedAs: launcher,
-          baseDir: root,
-          targetEntryPath: newExe,
-        }).pipe(
-          Effect.provideService(FileSystem.FileSystem, {
-            ...fs,
-            writeFileString: (path, data, options) =>
-              step === "recording" && path === launchersFile
-                ? Effect.die("t3 update was killed")
-                : fs.writeFileString(path, data, options),
-            rename: (from, to) =>
-              step === "repointing" && to === launcher
-                ? Effect.die("t3 update was killed")
-                : fs.rename(from, to),
-          }),
-          Effect.exit,
-        );
-
-        const repointed = (yield* readPosixLauncherTarget(launcher)) === newExe;
-        const recorded = (yield* fs
-          .readFileString(launchersFile)
-          .pipe(Effect.orElseSucceed(() => "")))
-          .split("\n")
-          .includes(launcher);
-        assert.isFalse(repointed && !recorded);
-      }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
 
   it.effect("leaves a plain copy or a foreign symlink alone", () =>

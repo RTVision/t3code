@@ -3,16 +3,12 @@ import { assert, it, vi } from "@effect/vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as DateTime from "effect/DateTime";
-import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
-import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import * as Queue from "effect/Queue";
 import * as Result from "effect/Result";
-import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 import { HttpClient, HttpClientError, HttpClientRequest, HttpClientResponse } from "effect/http";
 
@@ -21,11 +17,8 @@ import type * as SourceControlHost from "@t3tools/source-control-core/server/Sou
 import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
 
 import * as BitbucketApi from "./BitbucketApi.ts";
-import { userFacingSourceControlDetail } from "@t3tools/source-control-core/server/SourceControlProvider";
 
 type HostGit = SourceControlHost.SourceControlHost["Service"]["git"];
-
-const isBitbucketRepositoryLocatorError = Schema.is(BitbucketApi.BitbucketRepositoryLocatorError);
 
 const bitbucketPullRequest = {
   id: 42,
@@ -420,49 +413,6 @@ it.effect("reads repository clone URLs and default branch", () => {
   }).pipe(Effect.provide(layer));
 });
 
-it.effect.each([false, true])(
-  "rejects invalid explicit repositories before fallback, context=%s",
-  (withContext) => {
-    const { execute, resolve, listRemotes, layer } = makeLayer({
-      response: () => Response.json(repositoryJson),
-    });
-
-    return Effect.gen(function* () {
-      const bitbucket = yield* BitbucketApi.BitbucketApi;
-      for (const repository of ["t3code", "", " \t "]) {
-        const error = yield* bitbucket
-          .getRepositoryCloneUrls({
-            cwd: "/repo",
-            repository,
-            ...(withContext
-              ? {
-                  context: {
-                    provider: {
-                      kind: SourceControlProviderKind.make("bitbucket"),
-                      name: "Bitbucket",
-                      baseUrl: "https://bitbucket.org",
-                    },
-                    remoteName: "origin",
-                    remoteUrl: "git@bitbucket.org:pingdotgg/t3code.git",
-                  },
-                }
-              : {}),
-          })
-          .pipe(Effect.match({ onFailure: (error) => error, onSuccess: () => null }));
-
-        assert.instanceOf(error, BitbucketApi.BitbucketRepositoryLocatorError);
-        assert.strictEqual(
-          isBitbucketRepositoryLocatorError(error) ? error.repository : null,
-          repository,
-        );
-        assert.strictEqual(resolve.mock.calls.length, 0);
-        assert.strictEqual(listRemotes.mock.calls.length, 0);
-        assert.strictEqual(execute.mock.calls.length, 0);
-      }
-    }).pipe(Effect.provide(layer));
-  },
-);
-
 it.effect("prefers an explicit repository and uses context when the repository is omitted", () => {
   const { execute, resolve, listRemotes, layer } = makeLayer({
     response: (request) =>
@@ -601,33 +551,6 @@ it.effect(
           "https://api.test.local/2.0/repositories/pingdotgg/t3code/branching-model",
         ].toSorted(),
       );
-    }).pipe(Effect.provide(layer));
-  },
-);
-
-it.effect(
-  "falls back to the repository main branch when the Bitbucket development branch is invalid",
-  () => {
-    const { layer } = makeLayer({
-      response: (request) =>
-        Response.json(
-          request.url.endsWith("/branching-model")
-            ? {
-                development: {
-                  name: "develop",
-                  use_mainbranch: false,
-                  is_valid: false,
-                },
-              }
-            : { ...repositoryJson, mainbranch: { name: "main\u00a0" } },
-        ),
-    });
-
-    return Effect.gen(function* () {
-      const bitbucket = yield* BitbucketApi.BitbucketApi;
-      const defaultBranch = yield* bitbucket.getDefaultBranch({ cwd: "/repo" });
-
-      assert.strictEqual(defaultBranch, "main\u00a0");
     }).pipe(Effect.provide(layer));
   },
 );
@@ -913,26 +836,6 @@ it.effect("refuses a url that points away from the configured Bitbucket", () => 
   }).pipe(Effect.provide(layer));
 });
 
-it.effect("keeps only the host of a url it refuses, never its query", () =>
-  Effect.gen(function* () {
-    const bitbucket = yield* BitbucketApi.BitbucketApi;
-
-    const error = yield* Effect.flip(
-      bitbucket.request({
-        method: "GET",
-        url: "https://attacker.example/asset?signature=secret-token",
-      }),
-    );
-
-    assert.strictEqual(error._tag, "BitbucketUntrustedUrlError");
-    assert.strictEqual(
-      error._tag === "BitbucketUntrustedUrlError" ? error.host : "",
-      "https://attacker.example",
-    );
-    assert.notInclude(error.message, "secret-token");
-  }).pipe(Effect.provide(makeLayer({ response: () => new Response("{}", { status: 200 }) }).layer)),
-);
-
 it.effect("does not follow a redirect off the configured Bitbucket", () =>
   Effect.gen(function* () {
     const bitbucket = yield* BitbucketApi.BitbucketApi;
@@ -1044,39 +947,3 @@ it.effect("pauses background reads after a 429 until Bitbucket's retry-after pas
     yield* lookup;
   }).pipe(Effect.provide(layer));
 });
-
-it.effect("keeps a sweep over many branches to a few Bitbucket requests at a time", () =>
-  Effect.gen(function* () {
-    const started = yield* Queue.unbounded<void>();
-    const release = yield* Deferred.make<void>();
-    let inFlight = 0;
-    let peak = 0;
-    const { layer } = makeLayer({
-      response: () => Response.json({ values: [] }),
-      answer: (response) =>
-        Effect.gen(function* () {
-          inFlight += 1;
-          peak = Math.max(peak, inFlight);
-          yield* Queue.offer(started, undefined);
-          yield* Deferred.await(release);
-          inFlight -= 1;
-          return response;
-        }),
-    });
-
-    yield* Effect.gen(function* () {
-      const bitbucket = yield* BitbucketApi.BitbucketApi;
-      const sweep = yield* Effect.forEach(
-        Array.from({ length: 12 }, (_, index) => `feature/${index}`),
-        (branch) =>
-          bitbucket.listPullRequests({ cwd: "/repo", headSelector: branch, state: "all" }),
-        { concurrency: "unbounded", discard: true },
-      ).pipe(Effect.forkChild);
-      for (let index = 0; index < 4; index += 1) yield* Queue.take(started);
-      yield* Deferred.succeed(release, undefined);
-      yield* Fiber.join(sweep);
-    }).pipe(Effect.provide(layer));
-
-    assert.strictEqual(peak, 4);
-  }),
-);

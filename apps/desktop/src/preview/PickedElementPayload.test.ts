@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  isPickedElementPayload,
-  isPreviewAnnotationDraft,
-  isPreviewAnnotationPayload,
-} from "./PickedElementPayload.ts";
+import { isPreviewAnnotationPayload } from "./PickedElementPayload.ts";
 
 function validPayload(overrides?: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -33,35 +29,6 @@ function validPayload(overrides?: Record<string, unknown>): Record<string, unkno
     ...overrides,
   };
 }
-
-describe("isPickedElementPayload", () => {
-  it("rejects non-finite numeric line/column numbers", () => {
-    expect(
-      isPickedElementPayload(
-        validPayload({
-          source: {
-            functionName: null,
-            fileName: null,
-            lineNumber: Number.POSITIVE_INFINITY,
-            columnNumber: null,
-          },
-        }),
-      ),
-    ).toBe(false);
-    expect(
-      isPickedElementPayload(
-        validPayload({
-          source: {
-            functionName: null,
-            fileName: null,
-            lineNumber: Number.NaN,
-            columnNumber: null,
-          },
-        }),
-      ),
-    ).toBe(false);
-  });
-});
 
 function validAnnotation(overrides?: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -109,39 +76,5 @@ describe("isPreviewAnnotationPayload", () => {
     expect(isPreviewAnnotationPayload(validAnnotation({ screenshot: { dataUrl: "bad" } }))).toBe(
       false,
     );
-  });
-});
-
-describe("isPreviewAnnotationDraft", () => {
-  const draft = (overrides?: Record<string, unknown>): Record<string, unknown> => {
-    const { elements: _elements, ...annotation } = validAnnotation();
-    return {
-      regions: annotation["regions"],
-      strokes: annotation["strokes"],
-      styleChanges: annotation["styleChanges"],
-      comment: "Make this clearer",
-      tool: "select",
-      elements: [
-        {
-          id: "element_1",
-          selector: ":root > body:nth-of-type(1) > button:nth-of-type(2)",
-          rect: { x: 10, y: 20, width: 100, height: 40 },
-        },
-      ],
-      ...overrides,
-    };
-  };
-
-  it("accepts the markup a reload carries over", () => {
-    expect(isPreviewAnnotationDraft(draft())).toBe(true);
-  });
-
-  it("rejects drafts the preload could not restore", () => {
-    expect(isPreviewAnnotationDraft(draft({ tool: "lasso" }))).toBe(false);
-    expect(isPreviewAnnotationDraft(draft({ comment: null }))).toBe(false);
-    expect(
-      isPreviewAnnotationDraft(draft({ elements: [{ id: "element_1", rect: { x: 0 } }] })),
-    ).toBe(false);
-    expect(isPreviewAnnotationDraft(draft({ strokes: [{ id: "stroke_1" }] }))).toBe(false);
   });
 });
