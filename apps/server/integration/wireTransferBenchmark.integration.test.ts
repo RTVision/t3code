@@ -79,6 +79,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as PubSub from "effect/PubSub";
 import * as Queue from "effect/Queue";
@@ -189,6 +190,7 @@ import * as SecretRequests from "../src/secrets/SecretRequests.ts";
 import * as ServerLifecycleEvents from "../src/serverLifecycleEvents.ts";
 import * as ServerRuntimeStartup from "../src/serverRuntimeStartup.ts";
 import * as ServerSettings from "../src/serverSettings.ts";
+import * as GiteaCli from "../src/sourceControl/GiteaCli.ts";
 import * as BuiltInDrivers from "../src/sourceControl/builtInDrivers.ts";
 import * as SourceControlDiscovery from "../src/sourceControl/SourceControlDiscovery.ts";
 import * as SourceControlRepositoryService from "../src/sourceControl/SourceControlRepositoryService.ts";
@@ -290,6 +292,7 @@ const CLIENT_SERVER_CONFIG_OPT_INS = {
   providerCatalogDigests: true,
   providerStatusDeltas: true,
   modelCapabilityProfiles: true,
+  lowDiskSpace: true,
 } satisfies Required<typeof WsSubscribeServerConfigRpc.payloadSchema.Type>;
 
 const query = (optIns: Readonly<Record<string, string>>) => new URLSearchParams(optIns).toString();
@@ -1403,6 +1406,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
           current: Effect.succeed(null),
           streamChanges: Stream.never,
         }),
+        Layer.mock(GiteaCli.GiteaCli)({ baseUrl: Option.none() }),
       );
 
       const layerAllServices = Layer.mergeAll(

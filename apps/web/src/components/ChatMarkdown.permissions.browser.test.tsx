@@ -1,5 +1,7 @@
 import {
   AuthOrchestrationOperateScope,
+  AuthTerminalOperateScope,
+  type EditorChoice,
   EnvironmentId,
   ProjectId,
   ThreadId,
@@ -7,15 +9,17 @@ import {
   type EditorId,
   type ThreadPullRequestLink,
 } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { AsyncResult } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
 
 import { act, render } from "../../test/render";
 import { useRightPanelStore } from "../rightPanelStore";
 
 const state = vi.hoisted(() => ({
   allowed: true,
+  terminalAllowed: false,
+  choice: { kind: "gui", editor: "vscode" } as EditorChoice,
   listeners: new Set<() => void>(),
   openEditor: vi.fn(),
   link: vi.fn(),
@@ -25,10 +29,38 @@ const state = vi.hoisted(() => ({
   openFile: vi.fn(),
   openExternal: vi.fn(),
   copy: vi.fn(),
+  toast: vi.fn(),
   download: vi.fn(),
   pullRequests: [] as ThreadPullRequestLink[],
 }));
 
+vi.mock(import("@effect/atom-react"), async (original) => {
+  const actual = await original();
+  const { useSyncExternalStore } = await import("react");
+  return {
+    ...actual,
+    useAtomValue: (atom: unknown) => {
+      const allowed = useSyncExternalStore(
+        (listener) => {
+          state.listeners.add(listener);
+          return () => state.listeners.delete(listener);
+        },
+        () => state.allowed,
+      );
+      return atom === "editor-permission" ? allowed : actual.useAtomValue(atom as never);
+    },
+  };
+});
+vi.mock("../hooks/useTheme", () => ({
+  useRenderedAppearance: () => "dark",
+  useTheme: () => ({ resolvedTheme: "dark" }),
+}));
+vi.mock("../hooks/useSettings", async (original) => ({
+  ...(await original<typeof import("../hooks/useSettings")>()),
+  getClientSettings: () => DEFAULT_CLIENT_SETTINGS,
+  useClientSettings: (select?: (value: typeof DEFAULT_CLIENT_SETTINGS) => unknown) =>
+    select ? select(DEFAULT_CLIENT_SETTINGS) : DEFAULT_CLIENT_SETTINGS,
+}));
 vi.mock(import("../state/use-atom-query-runner"), async (original) => ({
   ...(await original()),
   useAtomQueryRunner: (() => state.search) as never,
@@ -49,7 +81,9 @@ vi.mock(import("../state/session"), async (original) => {
   const { useSyncExternalStore } = await import("react");
   const readEnvironmentScope = (id: EnvironmentId | null, scope: AuthEnvironmentScope) =>
     id !== null &&
-    (scope !== AuthOrchestrationOperateScope || id !== threadRef.environmentId || state.allowed);
+    (scope !== AuthTerminalOperateScope
+      ? scope !== AuthOrchestrationOperateScope || id !== threadRef.environmentId || state.allowed
+      : state.terminalAllowed);
   return {
     ...(await original()),
     readEnvironmentScope,
@@ -63,6 +97,7 @@ vi.mock(import("../state/session"), async (original) => {
       ),
   };
 });
+// Atoms derived from the server config run in the real registry over this config.
 vi.mock(import("../state/server"), async (original) => {
   const actual = await original();
   const { Atom } = await import("effect/reactivity");
@@ -80,9 +115,12 @@ vi.mock(import("../state/entities"), async (original) => ({
   readThreadShell: (() => ({ pullRequests: state.pullRequests })) as never,
   useProjects: (() => [{ id: projectId, environmentId: threadRef.environmentId }]) as never,
 }));
-vi.mock(import("../remoteOpen"), async (original) => ({
-  ...(await original()),
-  useRemoteOpenResolution: () => ({ state: { mode: "local-exec" }, isResolved: true }) as never,
+vi.mock("../state/shell", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/shell")>()),
+  shellEnvironment: {
+    openInEditor: { permissionAtom: () => "editor-permission" },
+    revealInFileManager: "revealInFileManager",
+  },
 }));
 vi.mock(import("../hooks/useLocalStorage"), async (original) => ({
   ...(await original()),
@@ -97,6 +135,50 @@ vi.mock(import("../localApi"), async (original) => ({
       shell: { openExternal: state.openExternal },
     }) as never,
 }));
+vi.mock("../terminalEditors", () => ({
+  useTerminalEditor: () => ({
+    capability: { preferenceKey: "", state: "unavailable" },
+    connected: false,
+    refresh: vi.fn(),
+  }),
+  invalidateTerminalEditors: vi.fn(),
+}));
+vi.mock("../editorPreferenceStorage", () => ({
+  useEditorPreference: (key: string, fallback: unknown) => [
+    key === "t3code:editor-choice:v1" ? state.choice : fallback,
+    vi.fn(),
+  ],
+}));
+vi.mock("../remoteOpen", () => ({
+  resolveRemoteOpenState: () => ({ mode: "local-exec" }),
+  useRemoteOpenResolution: () => ({ state: { mode: "local-exec" }, isResolved: true }),
+  useRemoteCapableEditors: () => [],
+  openRemoteEditorUrl: vi.fn(),
+}));
+vi.mock("../hooks/useCopyToClipboard", () => ({
+  writeTextToClipboard: state.copy,
+  useCopyToClipboard: () => ({ copyToClipboard: state.copy, isCopied: false }),
+}));
+vi.mock(import("@t3tools/client-runtime/source-control-clients"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    sourceControlClients: {
+      ...actual.sourceControlClients,
+      parseChangeRequestUrl: ((href: string) =>
+        href === linkedPullRequest.url
+          ? {
+              link: {
+                host: "github.com",
+                repository: linkedPullRequest.repository,
+                number: linkedPullRequest.number,
+              },
+            }
+          : null) as never,
+      isSameChangeRequest: ((left: string, right: string) => left === right) as never,
+    },
+  };
+});
 vi.mock(import("../hooks/useFileMetadata"), async (original) => ({
   ...(await original()),
   useFileMetadata: ((_id: unknown, path: string) =>
@@ -130,9 +212,21 @@ vi.mock(import("@t3tools/client-runtime/change-request-links"), async (original)
   ...(await original()),
   resolvePullRequestPreviewTarget: () => null,
   findProjectForChangeRequest: ((projects: readonly { id: ProjectId }[]) => projects[0]) as never,
+  matchesLinkedPullRequestUrl: (candidate: ThreadPullRequestLink, href: string) =>
+    candidate.url === href,
+  parseChangeRequestUrl: ((href: string) =>
+    href === linkedPullRequest.url
+      ? {
+          host: "github.com",
+          repository: linkedPullRequest.repository,
+          number: linkedPullRequest.number,
+        }
+      : null) as never,
 }));
 
 import ChatMarkdown from "./ChatMarkdown";
+import { MarkdownFileLink } from "./chat/MarkdownFileLink";
+import { userEvent } from "vite-plus/test/browser";
 
 const threadRef = {
   environmentId: EnvironmentId.make("selected"),
@@ -159,6 +253,8 @@ const serverConfig = {
 function setup() {
   using stack = new DisposableStack();
   state.allowed = true;
+  state.terminalAllowed = false;
+  state.choice = { kind: "gui", editor: "vscode" };
   state.listeners.clear();
   state.pullRequests = [];
   state.openEditor.mockReset().mockResolvedValue(AsyncResult.success(undefined));
@@ -269,8 +365,61 @@ it.each(["link-to-thread"])("rechecks %s after a native context menu returns", a
   );
 });
 
+it("keeps denied terminal-editor routes out of the context menu even when local GUI actions are allowed", async () => {
+  using _setup = setup();
+  state.choice = { kind: "terminal", editor: "neovim" };
+  state.allowed = true;
+  state.choose.mockResolvedValue("open");
+  await using screen = await renderMarkdown("[Readme](docs/readme.md)");
+  await screen.openContextMenu();
+  expect(offeredActions()).not.toContain("open");
+  expect(offeredActions()).toContain("reveal");
+  expect(state.openEditor).not.toHaveBeenCalled();
+  expect(state.toast).not.toHaveBeenCalled();
+});
+
+it("offers terminal-editor routes when terminal authorization is granted", async () => {
+  using _setup = setup();
+  state.choice = { kind: "terminal", editor: "neovim" };
+  state.terminalAllowed = true;
+  await using screen = await renderMarkdown("[Readme](docs/readme.md)");
+  await screen.openContextMenu();
+  expect(offeredActions()).toContain("open");
+});
+
+it("preserves keyboard activation of a file-options button", async () => {
+  using _setup = setup();
+  await using screen = await render(
+    <MarkdownFileLink
+      environmentId={null}
+      href="readme.md"
+      targetPath="readme.md"
+      iconPath="readme.md"
+      workspaceRelativePath="readme.md"
+      panelPath={null}
+      label="Readme"
+      copyMarkdown="[Readme](readme.md)"
+      theme="dark"
+      onOpenInPanel={vi.fn()}
+      resolveDragPath={async () => "/work/readme.md"}
+      resolveCopyPaths={async () => ({ relativePath: "readme.md", fullPath: "/work/readme.md" })}
+      openInEditorMenuLabel="Open in editor"
+    />,
+  );
+  const button = screen.container.querySelector("button")!;
+  button.focus();
+  for (const key of ["{Enter}", " "]) {
+    await userEvent.keyboard(key);
+    await vi.waitFor(() => expect(state.choose.mock.lastCall?.[2]).toBe("keyboard"));
+    state.choose.mockClear();
+  }
+  await userEvent.click(button);
+  await vi.waitFor(() => expect(state.choose.mock.lastCall?.[2]).toBe("mouse"));
+});
+
 it("opens a remote environment's localhost link in the system browser through a forward", async () => {
   using _setup = setup();
+  state.terminalAllowed = true;
   await using screen = await renderMarkdown("[App](http://localhost:3000/docs?x=1#top)");
   // Keeps the test page from following the link; React's handlers run before this.
   const stopNavigation = (event: Event) => event.preventDefault();
