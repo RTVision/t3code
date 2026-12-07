@@ -57,16 +57,31 @@ describe("environment release checks", () => {
   const signal = new AbortController().signal;
   const feed = (...tags: ReadonlyArray<string>) =>
     new Response(
-      `<feed><id>tag:github.com,2008:https://github.com/pingdotgg/t3code/releases</id>${tags
+      `<feed><id>tag:github.com,2008:https://github.com/RTVision/t3code/releases</id>${tags
         .map((tag) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id></entry>`)
         .join("")}</feed>`,
     );
+
+  it("checks stable updates as JSON without using the anonymous API quota", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) =>
+        url === "https://github.com/RTVision/t3code/releases/latest" &&
+        new Headers(init?.headers).get("Accept") === "application/json"
+          ? Response.json({ tag_name: "v1.1.0" })
+          : new Response(null, { status: 403 }),
+      ),
+    );
+    expect(await findEnvironmentUpdate("1.0.0", signal)).toBe("1.1.0");
+    expect(await findEnvironmentUpdate("1.1.0", signal)).toBeNull();
+    expect(await findEnvironmentUpdate("1.3.0", signal)).toBeNull();
+  });
 
   it("keeps nightly and preview hosts on their channel without using the anonymous API quota", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url === "https://github.com/pingdotgg/t3code/releases.atom"
+        url === "https://github.com/RTVision/t3code/releases.atom"
           ? feed(
               "desktop-preview",
               "v1.0.0-preview.20260924.3",
