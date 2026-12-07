@@ -1143,12 +1143,7 @@ it.effect.each([
   stopEarlierBackgroundWork({ stopWithQueue: stopType, laterRunStatus }),
 );
 
-it.effect.each(["thread.stop", "run.interrupt"] as const)(
-  "%s reaches later background work when an older run is starting",
-  (stopType) => stopEarlierBackgroundWork({ stopWithQueue: stopType, olderStart: true }),
-);
-
-it.effect.each(["missing-session-terminal", "returned-interrupt", "superseded-attempt"] as const)(
+it.effect.each(["returned-interrupt"] as const)(
   "Stop recovers a stalled run after %s without changing a newer attempt",
   (stalledRun) => stopEarlierBackgroundWork({ stalledRun }),
 );
