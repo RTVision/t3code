@@ -1012,7 +1012,10 @@ it.effect("reads the active MCP binding when a handoff starts the native Codex t
           "mcp_servers.t3-code-direct": {
             url: activeConfig.endpoint,
             tool_timeout_sec: 3_900,
-            http_headers: { Authorization: activeConfig.authorizationHeader },
+            http_headers: {
+              Authorization: activeConfig.authorizationHeader,
+              "t3-direct-tools": "1",
+            },
             enabled_tools: ["t3_thread_wait", "delegate_task"],
             omit_tools_from: ["code_mode", "deferred"],
           },

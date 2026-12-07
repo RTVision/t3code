@@ -107,7 +107,7 @@ function resourceMonitorRustTarget(
   return undefined;
 }
 
-const make = Effect.fn("resourceTelemetry.resourceMonitorBinary.make")(function* () {
+export const make = Effect.fn("resourceTelemetry.resourceMonitorBinary.make")(function* () {
   const config = yield* ServerConfig.ServerConfig;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
