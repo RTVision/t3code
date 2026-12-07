@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, SourceControlProviderKind } from "@t3tools/contracts";
 
 import {
   findExistingAddProject,
@@ -8,6 +8,7 @@ import {
   getCloneDirectoryLeafName,
   getCloneDirectoryName,
   getCloneDirectoryPath,
+  getDefaultCloneUrl,
   normalizePastedCloneUrl,
   resolveAddProjectEnvironment,
 } from "./projects.ts";
