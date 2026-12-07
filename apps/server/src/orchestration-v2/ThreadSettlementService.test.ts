@@ -649,9 +649,7 @@ const makeHarness = Effect.fn("makeThreadSettlementHarness")(function* (options:
       subscribeMerges: PubSub.subscribe(mergedPullRequests).pipe(
         Effect.map((subscription) => Stream.fromSubscription(subscription)),
       ),
-      subscribeRefreshes: Stream.fromPubSub(pullRequestRefreshes).pipe(
-        Stream.map((revision) => ({ revision, listings: true })),
-      ),
+      subscribeRefreshes: Stream.fromPubSub(pullRequestRefreshes),
     }),
     Layer.mock(RepositoryIdentityResolver.RepositoryIdentityResolver)({
       resolve: options.resolveRepositoryIdentity ?? (() => Effect.succeed(null)),

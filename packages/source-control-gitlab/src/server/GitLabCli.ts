@@ -320,12 +320,12 @@ export class GitLabCli extends Context.Service<
       readonly cwd: string;
       readonly headSelector: string;
       readonly source?: SourceControlProvider.SourceControlRefSelector;
-      /** Qualified path used to recover same-project identity when GitLab omits project paths. */
-      readonly repository?: string;
       /** Sanitized repository URL used to keep glab on the same GitLab host. */
       readonly repositoryUrl?: string;
       readonly state: "open" | "closed" | "merged" | "all";
       readonly limit?: number;
+      /** `group/project` to list from instead of the project glab resolves for the checkout. */
+      readonly repository?: string;
     }) => Effect.Effect<ReadonlyArray<GitLabMergeRequestSummary>, GitLabCliError>;
 
     readonly getMergeRequest: (input: {
@@ -674,20 +674,41 @@ export const make = Effect.gen(function* () {
       const items: GitLabMergeRequestSummary[] = [];
       const sourceProjectPaths = input.source?.owner ? new Map<number, string | null>() : null;
       while (items.length < limit) {
+        // `glab mr list --repo` resolves a bare path on glab's default host; `glab api` keeps
+        // the checkout's host, and lists the same JSON.
+        const args =
+          input.repository === undefined
+            ? [
+                "mr",
+                "list",
+                "--source-branch",
+                sourceRefName(input),
+                ...stateArgs(input.state),
+                "--per-page",
+                String(pageSize),
+                ...(page > 1 ? ["--page", String(page)] : []),
+                "--output",
+                "json",
+              ]
+            : [
+                "api",
+                `projects/${encodeURIComponent(input.repository)}/merge_requests?${new URLSearchParams(
+                  {
+                    source_branch: sourceRefName(input),
+                    state: input.state === "open" ? "opened" : input.state,
+                    per_page: String(pageSize),
+                    page: String(page),
+                  },
+                )}`,
+              ];
+        const host =
+          input.repositoryUrl !== undefined && URL.canParse(input.repositoryUrl)
+            ? new URL(input.repositoryUrl).host
+            : undefined;
         const result = yield* execute({
           cwd: input.cwd,
-          args: [
-            "mr",
-            "list",
-            "--source-branch",
-            sourceRefName(input),
-            ...stateArgs(input.state),
-            "--per-page",
-            String(pageSize),
-            ...(page > 1 ? ["--page", String(page)] : []),
-            "--output",
-            "json",
-          ],
+          ...(host === undefined ? {} : { host }),
+          args,
           maxOutputBytes: MERGE_REQUEST_LIST_MAX_BYTES,
         });
         if (result.stdoutTruncated && pageSize > 1) {
