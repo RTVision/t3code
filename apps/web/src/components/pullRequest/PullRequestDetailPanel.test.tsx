@@ -6,10 +6,11 @@ import {
   ProjectId,
   ThreadId,
   type ScopedThreadRef,
+  type PullRequestActivity,
   type PullRequestDetailView,
   type ThreadPullRequestLink,
 } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { AsyncResult, Atom } from "effect/reactivity";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { type ReactNode, type ReactElement, type ComponentProps } from "react";
 import { create, type ReactTestRenderer } from "react-test-renderer";
@@ -62,7 +63,16 @@ vi.mock("~/state/pullRequests", async (importOriginal) => ({
   ...(await importOriginal<typeof import("~/state/pullRequests")>()),
   pullRequestEnvironment: {
     detail: () => "detail",
-    activity: () => "activity",
+    activity: () =>
+      Atom.make(
+        AsyncResult.success<PullRequestActivity>({
+          comments: [],
+          commentCount: 0,
+          commentsTruncated: false,
+          reviewThreads: [],
+          commits: [],
+        }),
+      ),
     changeBreakdown: () => "change-breakdown",
     setReaction: { permissionAtom: () => Atom.make(true) },
     // The header menu reads the stored guide to label "Write guide" or "Rewrite guide".
