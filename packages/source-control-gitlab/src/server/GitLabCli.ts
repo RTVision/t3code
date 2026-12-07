@@ -320,12 +320,11 @@ export class GitLabCli extends Context.Service<
       readonly cwd: string;
       readonly headSelector: string;
       readonly source?: SourceControlProvider.SourceControlRefSelector;
-      /** Qualified path used to recover same-project identity when GitLab omits project paths. */
-      readonly repository?: string;
-      /** Sanitized repository URL used to keep glab on the same GitLab host. */
-      readonly repositoryUrl?: string;
+      readonly host?: string;
       readonly state: "open" | "closed" | "merged" | "all";
       readonly limit?: number;
+      /** `group/project` to list from instead of the project glab resolves for the checkout. */
+      readonly repository?: string;
     }) => Effect.Effect<ReadonlyArray<GitLabMergeRequestSummary>, GitLabCliError>;
 
     readonly getMergeRequest: (input: {
@@ -641,6 +640,7 @@ export const make = Effect.gen(function* () {
     cwd: string,
     records: ReadonlyArray<NormalizedGitLabMergeRequestRecord>,
     paths: Map<number, string | null>,
+    host?: string,
   ) {
     const ids = new Set<number>();
     for (const record of records) {
@@ -650,7 +650,11 @@ export const make = Effect.gen(function* () {
     yield* Effect.forEach(
       ids,
       (id) =>
-        execute({ cwd, args: ["api", `projects/${id}`] }).pipe(
+        execute({
+          cwd,
+          ...(host === undefined ? {} : { host }),
+          args: ["api", `projects/${id}`],
+        }).pipe(
           Effect.flatMap((result) => decodeGitLabProjectPath(result.stdout.trim())),
           Effect.map((project) => project.path_with_namespace),
           Effect.orElseSucceed(() => null),
@@ -674,20 +678,37 @@ export const make = Effect.gen(function* () {
       const items: GitLabMergeRequestSummary[] = [];
       const sourceProjectPaths = input.source?.owner ? new Map<number, string | null>() : null;
       while (items.length < limit) {
+        // `glab mr list --repo` resolves a bare path on glab's default host; `glab api` keeps
+        // the checkout's host, and lists the same JSON.
+        const args =
+          input.repository === undefined
+            ? [
+                "mr",
+                "list",
+                "--source-branch",
+                sourceRefName(input),
+                ...stateArgs(input.state),
+                "--per-page",
+                String(pageSize),
+                ...(page > 1 ? ["--page", String(page)] : []),
+                "--output",
+                "json",
+              ]
+            : [
+                "api",
+                `projects/${encodeURIComponent(input.repository)}/merge_requests?${new URLSearchParams(
+                  {
+                    source_branch: sourceRefName(input),
+                    state: input.state === "open" ? "opened" : input.state,
+                    per_page: String(pageSize),
+                    page: String(page),
+                  },
+                )}`,
+              ];
         const result = yield* execute({
           cwd: input.cwd,
-          args: [
-            "mr",
-            "list",
-            "--source-branch",
-            sourceRefName(input),
-            ...stateArgs(input.state),
-            "--per-page",
-            String(pageSize),
-            ...(page > 1 ? ["--page", String(page)] : []),
-            "--output",
-            "json",
-          ],
+          ...(input.host === undefined ? {} : { host: input.host }),
+          args,
           maxOutputBytes: MERGE_REQUEST_LIST_MAX_BYTES,
         });
         if (result.stdoutTruncated && pageSize > 1) {
@@ -709,7 +730,12 @@ export const make = Effect.gen(function* () {
         }
         // Only a fork head can match a fork's merge request, so other lookups skip the API calls.
         const records = sourceProjectPaths
-          ? yield* resolveSourceProjectPaths(input.cwd, decoded.success, sourceProjectPaths)
+          ? yield* resolveSourceProjectPaths(
+              input.cwd,
+              decoded.success,
+              sourceProjectPaths,
+              input.host,
+            )
           : decoded.success;
         items.push(...records.map(toSummaryWithOptionalUpdatedAt));
         // Count raw entries: the decoder drops invalid ones, which would end paging early.

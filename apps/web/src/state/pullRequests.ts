@@ -965,39 +965,30 @@ const usePullRequestFilterOptionsQuery = createMergedEnvironmentQuery(
   pullRequestEnvironment.filterOptions,
 );
 
-type PullRequestListRefreshScope = Pick<PullRequestListInput, "projectId" | "projectIds" | "host">;
-
 const usePullRequestTurnRefreshQuery = createMergedEnvironmentQuery(
   "web-pull-requests:turn-refreshes",
-  ({ environmentId, input }: EnvironmentQueryTarget<PullRequestListRefreshScope>) =>
-    pullRequestEnvironment.refreshes({
-      environmentId,
-      input: {
-        kind: "list",
-        ...(input.host === undefined ? {} : { host: input.host }),
-        ...(input.projectId !== undefined
-          ? { projectIds: [input.projectId] }
-          : input.projectIds === undefined
-            ? {}
-            : { projectIds: input.projectIds }),
-      },
-    }),
+  ({ environmentId }: EnvironmentQueryTarget<Readonly<Record<string, never>>>) =>
+    pullRequestEnvironment.refreshes({ environmentId, input: {} }),
 );
 
 export function usePullRequestTurnRefreshes(
-  targets: ReadonlyArray<EnvironmentQueryTarget<PullRequestListRefreshScope>>,
+  environmentIds: ReadonlyArray<EnvironmentId>,
 ): ReadonlyArray<readonly [EnvironmentId, number]> {
-  return usePullRequestTurnRefreshQuery(targets).values;
+  return usePullRequestTurnRefreshQuery(
+    environmentIds.map((environmentId) => ({ environmentId, input: {} })),
+  ).values;
 }
 
 export function usePullRequestTurnRefresh(
   environmentId: EnvironmentId,
-  reference: PullRequestRef,
+  reference?: PullRequestRef | undefined,
 ): number | null {
   const result = useAtomValue(
-    pullRequestEnvironment.refreshes({ environmentId, input: { kind: "reference", reference } }),
+    reference === undefined
+      ? pullRequestEnvironment.refreshes({ environmentId, input: {} })
+      : pullRequestEnvironment.refreshesForRef({ environmentId, input: reference }),
   );
-  return Option.getOrNull(AsyncResult.value(result));
+  return AsyncResult.getOrElse(result, () => null);
 }
 
 export interface MergedPullRequestListView {

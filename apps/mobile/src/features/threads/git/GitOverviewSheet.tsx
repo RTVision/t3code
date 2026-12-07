@@ -317,7 +317,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
       return undefined;
     }
     if (item.dialogAction === "commit" && status.hasWorkingTreeChanges) {
-      const fileCount = status.workingTree?.files.length ?? 0;
+      const fileCount = status.workingTree?.fileCount ?? status.workingTree?.files.length ?? 0;
       return gt`${plural(
         { count: fileCount },
         {
@@ -414,6 +414,50 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         <RefreshControl refreshing={isRefreshing} onRefresh={() => void handleRefresh()} />
       }
     >
+      {repository === undefined && linkedPrLines.length > 0 ? (
+        <ListSection
+          title={gt`${select(
+            { term: changeRequestTermKind(linkedPrActions.terminology) },
+            {
+              mr: "Linked merge requests",
+              cr: "Linked change requests",
+              other: "Linked pull requests",
+            },
+          )}`}
+        >
+          {linkedPrLines.map((line, index) => (
+            <View key={linkedPullRequestKey(line)}>
+              <LinkedPullRequestRow
+                line={line}
+                separator={index < linkedPrLines.length - 1}
+                surfaceClassName="text-grouped-card"
+                openPullRequest={openPullRequest}
+                actions={linkedPrActions}
+              />
+              {selectedThread !== null && (
+                <PullRequestCiSection
+                  environmentId={environmentId}
+                  reference={{
+                    projectId: selectedThread.projectId,
+                    host: line.link.host,
+                    repository: line.link.repository,
+                    number: line.link.number,
+                  }}
+                />
+              )}
+            </View>
+          ))}
+        </ListSection>
+      ) : null}
+
+      {repository === undefined && linkedPrLines.length === 0 && pullRequest && (
+        <PullRequestCiSection
+          key={`${environmentId}:${pullRequest.repository}:${pullRequest.number}`}
+          environmentId={environmentId}
+          reference={pullRequest}
+        />
+      )}
+
       {sheetMenuItems.length > 0 || behindCount > 0 ? (
         <ListSection>
           {sheetMenuItems.map(({ item, disabledReason }) => (
@@ -541,49 +585,6 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         </ListSection>
       ) : null}
 
-      {repository === undefined && linkedPrLines.length > 0 ? (
-        <ListSection
-          title={gt`${select(
-            { term: changeRequestTermKind(linkedPrActions.terminology) },
-            {
-              mr: "Linked merge requests",
-              cr: "Linked change requests",
-              other: "Linked pull requests",
-            },
-          )}`}
-        >
-          {linkedPrLines.map((line, index) => (
-            <View key={linkedPullRequestKey(line)}>
-              <LinkedPullRequestRow
-                line={line}
-                separator={index < linkedPrLines.length - 1}
-                surfaceClassName="text-grouped-card"
-                openPullRequest={openPullRequest}
-                actions={linkedPrActions}
-              />
-              {selectedThread !== null && (
-                <PullRequestCiSection
-                  environmentId={environmentId}
-                  reference={{
-                    projectId: selectedThread.projectId,
-                    host: line.link.host,
-                    repository: line.link.repository,
-                    number: line.link.number,
-                  }}
-                />
-              )}
-            </View>
-          ))}
-        </ListSection>
-      ) : null}
-
-      {repository === undefined && linkedPrLines.length === 0 && pullRequest && (
-        <PullRequestCiSection
-          key={`${environmentId}:${pullRequest.repository}:${pullRequest.number}`}
-          environmentId={environmentId}
-          reference={pullRequest}
-        />
-      )}
       {currentWorktreePath ? (
         <ListSection title={gt`Worktree`}>
           <Text selectable textRole="footnote" className="p-4 text-foreground-muted">

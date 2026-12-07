@@ -392,6 +392,7 @@ it("preserves keyboard activation of a file-options button", async () => {
   await using screen = await render(
     <MarkdownFileLink
       environmentId={null}
+      spoken={false}
       href="readme.md"
       targetPath="readme.md"
       iconPath="readme.md"

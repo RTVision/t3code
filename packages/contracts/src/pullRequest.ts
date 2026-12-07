@@ -839,15 +839,6 @@ export const PullRequestInvalidateInput = Schema.Struct({
 });
 export type PullRequestInvalidateInput = typeof PullRequestInvalidateInput.Type;
 
-/** A reference change stays local; account and turn refreshes cover the environment. */
-export const PullRequestRefresh = Schema.Struct({
-  revision: NonNegativeInt,
-  reference: Schema.optional(PullRequestRef),
-  projectIds: Schema.optional(Schema.Array(ProjectId)),
-  host: Schema.optional(TrimmedNonEmptyString),
-  listings: Schema.Boolean,
-});
-export type PullRequestRefresh = typeof PullRequestRefresh.Type;
 /**
  * The state a read routed to another environment saw, reported to the environment the read was
  * for so its thread links can catch up. A hint only: that environment confirms with the host
@@ -1274,6 +1265,50 @@ export const PullRequestLabelChangeInput = Schema.Struct({
   applied: Schema.Boolean,
 });
 export type PullRequestLabelChangeInput = typeof PullRequestLabelChangeInput.Type;
+
+export const PullRequestRefreshReason = Schema.Literals([
+  "turn",
+  "turn-pushed",
+  "mutation",
+  "checks-rerun",
+  "invalidate",
+]);
+export type PullRequestRefreshReason = typeof PullRequestRefreshReason.Type;
+
+export const PullRequestRefreshRepository = Schema.Struct({
+  host: TrimmedNonEmptyString,
+  repository: TrimmedNonEmptyString,
+});
+export type PullRequestRefreshRepository = typeof PullRequestRefreshRepository.Type;
+
+export const PullRequestRefreshScope = Schema.Struct({
+  projectId: Schema.optional(ProjectId),
+  /** Every workspace project sharing the refreshed repository (including `projectId`). Absent when unknown. */
+  projectIds: Schema.optional(Schema.Array(ProjectId)),
+  /** Repositories covered by this refresh, so cross-project references and sibling checkouts match by repo identity. */
+  repositories: Schema.optional(Schema.Array(PullRequestRefreshRepository)),
+  reference: Schema.optional(PullRequestRef),
+});
+export type PullRequestRefreshScope = typeof PullRequestRefreshScope.Type;
+
+export const PullRequestRefreshEvent = Schema.Struct({
+  revision: NonNegativeInt,
+  /** Unique per server `PullRequestService` instance so clients detect restarts across reconnects. */
+  streamId: Schema.optional(TrimmedNonEmptyString),
+  listings: Schema.optional(Schema.Boolean),
+  scope: Schema.optional(PullRequestRefreshScope),
+  reason: Schema.optional(PullRequestRefreshReason),
+});
+export type PullRequestRefreshEvent = typeof PullRequestRefreshEvent.Type;
+
+/** Legacy subscribers decode bare revision integers; scoped subscribers decode full refresh events. */
+export const PullRequestRefreshSignal = Schema.Union([NonNegativeInt, PullRequestRefreshEvent]);
+export type PullRequestRefreshSignal = typeof PullRequestRefreshSignal.Type;
+
+export const PullRequestSubscribeRefreshesInput = Schema.Struct({
+  scoped: Schema.optional(Schema.Boolean),
+});
+export type PullRequestSubscribeRefreshesInput = typeof PullRequestSubscribeRefreshesInput.Type;
 
 /**
  * The names keep their `cli-` prefix for wire compatibility; for a host read with a credential
