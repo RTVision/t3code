@@ -304,18 +304,17 @@ export const make = Effect.gen(function* () {
     listChangeRequests: Effect.fn("GitLabSourceControlProvider.listChangeRequests")(
       function (input) {
         const source = SourceControlProvider.sourceControlRefFromInput(input);
-        const repository = repositoryFromRemoteUrl(
-          input.context?.remoteUrl,
-          input.context?.provider.baseUrl,
-        );
+        const baseUrl = input.context?.provider.baseUrl;
+        const host =
+          input.repository !== undefined && baseUrl !== undefined && URL.canParse(baseUrl)
+            ? new URL(baseUrl).host
+            : undefined;
         return gitlab
           .listMergeRequests({
             cwd: input.cwd,
             headSelector: input.headSelector,
             ...(source ? { source } : {}),
-            ...(repository
-              ? { repository: repository.nameWithOwner, repositoryUrl: repository.selector }
-              : {}),
+            ...(host === undefined ? {} : { host }),
             state: input.state,
             ...(input.limit !== undefined ? { limit: input.limit } : {}),
             ...(input.repository !== undefined ? { repository: input.repository } : {}),

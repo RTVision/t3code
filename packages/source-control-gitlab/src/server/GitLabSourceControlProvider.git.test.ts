@@ -44,6 +44,17 @@ it.effect("names a fork merge request's source project from real glab list outpu
       mergeRequest(4, 102),
     ]);
     const apiCalls: ReadonlyArray<string>[] = [];
+    const explicitListCalls: Array<{ readonly path: string; readonly host: string | undefined }> =
+      [];
+    const context = {
+      provider: {
+        kind: SourceControlProviderKind.make("gitlab"),
+        name: "GitLab",
+        baseUrl: "https://gitlab.example.com",
+      },
+      remoteName: "origin",
+      remoteUrl: "https://gitlab.example.com/alice/upstream.git",
+    };
     const provider = yield* GitLabSourceControlProvider.make.pipe(
       Effect.provide(
         GitLabCli.layer.pipe(
@@ -53,6 +64,11 @@ it.effect("names a fork merge request's source project from real glab list outpu
                 run: (input) =>
                   Effect.sync(() => {
                     if (input.args[0] !== "api") return TestSourceControlHost.processOutput(output);
+                    const path = input.args[1];
+                    if (path?.includes("/merge_requests?")) {
+                      explicitListCalls.push({ path, host: input.env?.GITLAB_HOST });
+                      return TestSourceControlHost.processOutput("[]");
+                    }
                     apiCalls.push(input.args);
                     return TestSourceControlHost.processOutput(
                       input.args[1] === "projects/101"
@@ -73,6 +89,7 @@ it.effect("names a fork merge request's source project from real glab list outpu
       headSelector: branch,
       state: "open",
       limit: 20,
+      context,
     });
     expect(upstreamHead[0]).not.toHaveProperty("headRepositoryNameWithOwner");
     expect(apiCalls).toEqual([]);
@@ -82,6 +99,7 @@ it.effect("names a fork merge request's source project from real glab list outpu
       headSelector: `alice:${branch}`,
       state: "open",
       limit: 20,
+      context,
     });
     // GitManager drops a cross-repository MR whose head project is unnamed.
     expect(changeRequests).toMatchObject([
@@ -104,6 +122,21 @@ it.effect("names a fork merge request's source project from real glab list outpu
         ["api", "projects/102"],
       ]),
     );
+    expect(explicitListCalls).toEqual([]);
+
+    yield* provider.listChangeRequests({
+      cwd: "/repo",
+      headSelector: branch,
+      state: "all",
+      repository: "alice/upstream",
+      context,
+    });
+    expect(explicitListCalls).toEqual([
+      {
+        path: "projects/alice%2Fupstream/merge_requests?source_branch=feature%2Ffork-work&state=all&per_page=20&page=1",
+        host: "gitlab.example.com",
+      },
+    ]);
   }),
 );
 

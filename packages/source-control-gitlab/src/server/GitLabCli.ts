@@ -320,8 +320,7 @@ export class GitLabCli extends Context.Service<
       readonly cwd: string;
       readonly headSelector: string;
       readonly source?: SourceControlProvider.SourceControlRefSelector;
-      /** Sanitized repository URL used to keep glab on the same GitLab host. */
-      readonly repositoryUrl?: string;
+      readonly host?: string;
       readonly state: "open" | "closed" | "merged" | "all";
       readonly limit?: number;
       /** `group/project` to list from instead of the project glab resolves for the checkout. */
@@ -641,6 +640,7 @@ export const make = Effect.gen(function* () {
     cwd: string,
     records: ReadonlyArray<NormalizedGitLabMergeRequestRecord>,
     paths: Map<number, string | null>,
+    host?: string,
   ) {
     const ids = new Set<number>();
     for (const record of records) {
@@ -650,7 +650,11 @@ export const make = Effect.gen(function* () {
     yield* Effect.forEach(
       ids,
       (id) =>
-        execute({ cwd, args: ["api", `projects/${id}`] }).pipe(
+        execute({
+          cwd,
+          ...(host === undefined ? {} : { host }),
+          args: ["api", `projects/${id}`],
+        }).pipe(
           Effect.flatMap((result) => decodeGitLabProjectPath(result.stdout.trim())),
           Effect.map((project) => project.path_with_namespace),
           Effect.orElseSucceed(() => null),
@@ -701,13 +705,9 @@ export const make = Effect.gen(function* () {
                   },
                 )}`,
               ];
-        const host =
-          input.repositoryUrl !== undefined && URL.canParse(input.repositoryUrl)
-            ? new URL(input.repositoryUrl).host
-            : undefined;
         const result = yield* execute({
           cwd: input.cwd,
-          ...(host === undefined ? {} : { host }),
+          ...(input.host === undefined ? {} : { host: input.host }),
           args,
           maxOutputBytes: MERGE_REQUEST_LIST_MAX_BYTES,
         });
@@ -730,7 +730,12 @@ export const make = Effect.gen(function* () {
         }
         // Only a fork head can match a fork's merge request, so other lookups skip the API calls.
         const records = sourceProjectPaths
-          ? yield* resolveSourceProjectPaths(input.cwd, decoded.success, sourceProjectPaths)
+          ? yield* resolveSourceProjectPaths(
+              input.cwd,
+              decoded.success,
+              sourceProjectPaths,
+              input.host,
+            )
           : decoded.success;
         items.push(...records.map(toSummaryWithOptionalUpdatedAt));
         // Count raw entries: the decoder drops invalid ones, which would end paging early.
