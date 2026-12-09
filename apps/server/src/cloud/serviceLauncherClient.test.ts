@@ -59,13 +59,19 @@ const makeClient = (host: FakeLauncherProcess, currentVersion: string) =>
   );
 
 // regression: #34502 a remote update never replaces the launcher, so an installed one stays protocol 3
-it.effect.each(
-  [3, SERVICE_LAUNCHER_PROTOCOL].flatMap((protocol) =>
-    (["archive", "npm"] as const).map((distribution) => ({ protocol, distribution })),
-  ),
-)(
-  "waits for a protocol-$protocol launcher to commit the trial, then moves owned $distribution launchers",
-  ({ protocol, distribution }) =>
+it.effect.each([
+  { protocol: 3, distribution: "archive", launcherHome: "service spelling" },
+  { protocol: 3, distribution: "archive", launcherHome: "symlink to the service home" },
+  { protocol: 3, distribution: "npm", launcherHome: "symlink to the service home" },
+  {
+    protocol: SERVICE_LAUNCHER_PROTOCOL,
+    distribution: "archive",
+    launcherHome: "service spelling",
+  },
+  { protocol: SERVICE_LAUNCHER_PROTOCOL, distribution: "npm", launcherHome: "service spelling" },
+] as const)(
+  "waits for a protocol-$protocol launcher to commit, then moves owned $distribution launchers using a $launcherHome",
+  ({ protocol, distribution, launcherHome }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -83,7 +89,13 @@ it.effect.each(
       yield* fs.makeDirectory(path.dirname(installed), { recursive: true });
       yield* fs.symlink(exe("1.0.0"), installed);
       yield* fs.makeDirectory(path.dirname(recordedLauncher), { recursive: true });
-      yield* fs.writeFileString(recordedLauncher, posixLauncherScript(exe("1.0.0")), {
+      const alias = path.join(root, "t3-home");
+      yield* fs.symlink(baseDir, alias);
+      const launcherTarget =
+        launcherHome === "service spelling"
+          ? exe("1.0.0")
+          : path.join(alias, path.relative(baseDir, exe("1.0.0")));
+      yield* fs.writeFileString(recordedLauncher, posixLauncherScript(launcherTarget), {
         mode: 0o755,
       });
       yield* fs.writeFileString(path.join(baseDir, "runtime/launchers"), `${recordedLauncher}\n`);
