@@ -697,7 +697,8 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
   },
   {
     name: "acp_elicitation",
-    buildInput: planQuestionsInput,
+    buildInput: () =>
+      planQuestionsInput({ schema_vs_ui_flexibility: "Strict schemas (Recommended)" }),
     providers: [
       {
         driver: ProviderDriverKind.make("acpRegistry"),
@@ -1620,7 +1621,7 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
   },
   {
     name: "plan_questions",
-    buildInput: planQuestionsInput,
+    buildInput: () => planQuestionsInput({ schema_preference: "Strict schemas (Recommended)" }),
     providers: [
       {
         driver: ProviderDriverKind.make("codex"),
@@ -1632,6 +1633,8 @@ export const ORCHESTRATOR_REPLAY_FIXTURES: ReadonlyArray<OrchestratorReplayFixtu
       {
         driver: ProviderDriverKind.make("opencode"),
         transcriptFile: new URL("./plan_questions/opencode_transcript.ndjson", import.meta.url),
+        buildInput: () =>
+          planQuestionsInput({ "question-0-schema-vs-flexibility": "Strict schemas" }),
         modelSelection: OPENCODE_MODEL_SELECTION,
         runtimePolicyOverride: READ_ONLY_NEVER_POLICY,
         assertOutput: assertOpenCodePlanQuestionsOutput,

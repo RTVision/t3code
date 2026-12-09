@@ -225,6 +225,11 @@ export interface SshEnvironmentManagerShape {
   ) => Effect.Effect<void, SshEnvironmentEffectError, SshEnvironmentEffectContext>;
   /** Closes every tunnel, as the manager's scope finalizer does. */
   readonly closeAllTunnels: Effect.Effect<void>;
+  /**
+   * After a system sleep, an open tunnel's ssh may hold a dead connection it has not noticed
+   * yet. Until each open tunnel answers a probe again, one that does not is replaced.
+   */
+  readonly markTunnelsUnverified: Effect.Effect<void>;
 }
 
 const RemoteLaunchResult = Schema.Struct({
@@ -698,6 +703,7 @@ const REMOTE_ENSURE_T3_HOME_SCRIPT = `if [ -L "$HOME/.t3" ] && [ ! -e "$HOME/.t3
   (cd "$HOME" && mkdir -p "$(readlink .t3)")
 fi`;
 
+// The desktop app on the host also takes .launch.lock while it takes the home back from a managed server (DesktopHomeOwner.ts).
 const REMOTE_LAUNCH_SCRIPT = `set -eu
 @@T3_NODE_ENV_SCRIPT@@
 STATE_KEY="$1"
@@ -2055,6 +2061,11 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
 
   yield* Scope.addFinalizer(managerScope, closeAllTunnels);
 
+  const unverifiedTunnels = new WeakSet<SshTunnelEntry>();
+  const markTunnelsUnverified = Effect.sync(() => {
+    for (const entry of tunnels.values()) unverifiedTunnels.add(entry);
+  });
+
   const promptForPassword = Effect.fn("ssh/tunnel.promptForPassword")(function* (
     target: DesktopSshEnvironmentTarget,
     attempt: number,
@@ -2481,7 +2492,10 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
             ),
           )
         : Exit.fail(new SshReadinessError({ message: "The SSH tunnel process exited." }));
-      if (Exit.isSuccess(readiness)) return entry;
+      if (Exit.isSuccess(readiness)) {
+        unverifiedTunnels.delete(entry);
+        return entry;
+      }
       if (yield* entry.isReconnecting) {
         yield* awaitReady;
         return entry;
@@ -2491,6 +2505,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       const keepSlowForward =
         !answered &&
         (yield* entry.isForwardRunning) &&
+        !unverifiedTunnels.has(entry) &&
         (yield* (yield* NetService.NetService).hasListenerOnHost(entry.localPort, "127.0.0.1"));
       if (keepSlowForward) {
         yield* Effect.logWarning("ssh.environment.tunnel.existing.slow", {
@@ -2706,6 +2721,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
     finishTunnelClaim,
     disconnectEnvironment,
     closeAllTunnels,
+    markTunnelsUnverified,
   });
 });
 

@@ -292,6 +292,7 @@ export interface OrchestratorFixtureInput {
 export interface ProviderOrchestratorReplayVariant {
   readonly driver: ProviderDriverKind;
   readonly transcriptFile: URL;
+  readonly buildInput?: () => OrchestratorFixtureInput;
   readonly recordedScenario?: string;
   readonly transcriptEntriesThroughLabel?: string;
   readonly modelSelection: ModelSelection;

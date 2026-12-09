@@ -14,6 +14,7 @@ import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 
+import { ElectronPowerMonitor } from "../electron/ElectronPowerMonitor.ts";
 import * as DesktopSshEnvironment from "./DesktopSshEnvironment.ts";
 import * as DesktopSshPasswordPrompts from "./DesktopSshPasswordPrompts.ts";
 
@@ -178,6 +179,11 @@ describe("sshEnvironment", () => {
           Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
           Layer.provideMerge(NodeHttpClient.layerUndici),
           Layer.provideMerge(NetService.layer),
+          Layer.provide(
+            Layer.mock(ElectronPowerMonitor, {
+              onSimpleEvent: (event) => Effect.sync(() => assert.equal(event, "resume")),
+            }),
+          ),
         ),
       ),
       Effect.scoped,
