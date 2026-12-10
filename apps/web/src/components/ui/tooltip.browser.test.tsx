@@ -114,6 +114,7 @@ it("closes a nested tooltip when exiting both nested and enclosing triggers dire
 });
 
 it("keeps a held side popup in place when its trigger moves as the pointer enters the popup", async () => {
+  const badgeOffset = 96;
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   await using _viewport = {
     [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
@@ -121,15 +122,14 @@ it("keeps a held side popup in place when its trigger moves as the pointer enter
   await page.viewport(1024, 768);
   await using screen = await render(
     <SharedTooltipProvider>
-      <div data-testid="row" className="group flex w-80 justify-end p-2">
-        {/* Like a sidebar row whose hover actions push its badge aside, then hide when the row loses hover. */}
+      <div className="flex w-80 justify-end p-2">
         <SharedTooltipTrigger
           label="Linked pull request"
           side="right"
           align="start"
           sideOffset={0}
           holdPositionOnExit
-          render={<button type="button" className="group-hover:mr-24" />}
+          render={<button type="button" style={{ marginRight: badgeOffset }} />}
         >
           Badge
         </SharedTooltipTrigger>
@@ -138,24 +138,26 @@ it("keeps a held side popup in place when its trigger moves as the pointer enter
   );
 
   const trigger = screen.getByRole("button", { name: "Badge" });
-  await userEvent.hover(screen.getByTestId("row"));
   await userEvent.hover(trigger);
   const label = page.getByText("Linked pull request");
   await expect.element(label).toBeVisible();
   const popup = label.element().closest<HTMLElement>('[data-slot="tooltip-popup"]')!;
-  const triggerLeft = trigger.element().getBoundingClientRect().left;
+  const button = trigger.element() as HTMLButtonElement;
+  const triggerLeft = button.getBoundingClientRect().left;
   await vi.waitFor(() =>
-    expect(popup.getBoundingClientRect().left).toBeCloseTo(
-      trigger.element().getBoundingClientRect().right,
-      0,
-    ),
+    expect(popup.getBoundingClientRect().left).toBeCloseTo(button.getBoundingClientRect().right, 0),
   );
   const popupLeft = popup.getBoundingClientRect().left;
 
-  await userEvent.hover(popup);
-  await vi.waitFor(() =>
-    expect(trigger.element().getBoundingClientRect().left).toBeGreaterThan(triggerLeft),
+  popup.addEventListener(
+    "pointerenter",
+    () => {
+      button.style.marginRight = "0";
+    },
+    { once: true },
   );
+  await userEvent.hover(popup);
+  expect(button.getBoundingClientRect().left).toBeCloseTo(triggerLeft + badgeOffset, 0);
   await expect.element(label).toBeVisible();
   await vi.waitFor(() => expect(document.getAnimations()).toEqual([]));
   expect(popup.getBoundingClientRect().left).toBeCloseTo(popupLeft, 0);
