@@ -155,10 +155,6 @@ vi.mock("../remoteOpen", () => ({
   useRemoteCapableEditors: () => [],
   openRemoteEditorUrl: vi.fn(),
 }));
-vi.mock("../hooks/useCopyToClipboard", () => ({
-  writeTextToClipboard: state.copy,
-  useCopyToClipboard: () => ({ copyToClipboard: state.copy, isCopied: false }),
-}));
 vi.mock(import("@t3tools/client-runtime/source-control-clients"), async (original) => {
   const actual = await original();
   return {
@@ -326,6 +322,28 @@ it("removes host actions after revocation while keeping file preview and copying
   await act(async () => screen.anchor().click());
   expect(state.openFile).toHaveBeenCalledWith(threadRef, "docs/readme.md", undefined);
   expect(state.openEditor).not.toHaveBeenCalled();
+});
+
+it("copies a file link path over plain http, which has no async clipboard", async () => {
+  using _setup = setup();
+  await using screen = await renderMarkdown("[Readme](docs/readme.md)");
+  const original = Object.getOwnPropertyDescriptor(Navigator.prototype, "clipboard");
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  const copied: string[] = [];
+  const execCommand = vi.spyOn(document, "execCommand").mockImplementation(() => {
+    copied.push((document.activeElement as HTMLTextAreaElement).value);
+    return true;
+  });
+  try {
+    state.choose.mockResolvedValue("copy-full");
+    await screen.openContextMenu();
+    await vi.waitFor(() => expect(copied).toEqual(["/work/docs/readme.md"]));
+    expect(execCommand).toHaveBeenCalledWith("copy");
+  } finally {
+    execCommand.mockRestore();
+    Reflect.deleteProperty(navigator, "clipboard");
+    if (original) Object.defineProperty(Navigator.prototype, "clipboard", original);
+  }
 });
 
 it.each(["link-to-thread"])("rechecks %s after a native context menu returns", async (action) => {

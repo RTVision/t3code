@@ -151,14 +151,12 @@ export function useEditorDispatch(
     const uri =
       typeof input === "string" && /^file:\/\//iu.test(input) ? parseFileUrlHref(input) : null;
     const { line, column } = uri ? splitFilePathPosition("", uri.hash) : {};
-    const position = uri
-      ? { ...(line === undefined ? {} : { line }), ...(column === undefined ? {} : { column }) }
-      : null;
     const target = uri
       ? {
           kind: "file" as const,
           path: safeDecodeURIComponent(uri.path),
-          ...position,
+          ...(line === undefined ? {} : { line }),
+          ...(column === undefined ? {} : { column }),
           columnEncoding: "utf-16" as const,
         }
       : typeof input === "string"
@@ -228,20 +226,31 @@ export function useEditorDispatch(
       if (remote.state.mode === "remote-links") {
         const url = buildRemoteOpenUrl({
           editor: selected.editor,
-          host: remote.state.host.host,
+          ...remote.state.host,
           absolutePath: guiEditorTarget(target),
+          isFile: target.kind === "file" && target.line === undefined,
         });
         if (!url || !(await openRemoteEditorUrl(url)))
           return editorOpenFailure("The desktop could not open this remote editor link.");
         return AsyncResult.success(selected.editor);
       }
+      const position =
+        typeof input === "string" && !uri
+          ? undefined
+          : target.kind === "file"
+            ? {
+                ...(target.line === undefined ? {} : { line: target.line }),
+                ...(target.column === undefined ? {} : { column: target.column }),
+              }
+            : {};
       return mapAtomCommandResult(
         await openGui({
           environmentId,
           input: {
-            cwd: uri ? target.path : guiEditorTarget(target),
+            cwd: position ? target.path : guiEditorTarget(target),
             ...(position ? { position } : {}),
             editor: selected.editor,
+            ...(workspace && workspace !== target.path ? { projectRoot: workspace } : {}),
             ...(reveal && selected.editor === "file-manager" ? { reveal: true } : {}),
           },
         }),
@@ -264,5 +273,7 @@ export function useOpenInPreferredEditor(
   availableEditors: readonly EditorId[],
   workspace?: string | null,
 ) {
-  return useEditorDispatch(environmentId, availableEditors, workspace).open;
+  const { open } = useEditorDispatch(environmentId, availableEditors, workspace);
+  return (targetPath: string, options?: { readonly exactPath?: boolean }) =>
+    open(options?.exactPath ? { kind: "file", path: targetPath } : targetPath);
 }

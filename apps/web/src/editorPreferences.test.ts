@@ -150,7 +150,7 @@ it("reveals a file through the shared dispatch without changing editor preferenc
   ).toMatchObject({ _tag: "Success" });
   expect(state.run).toHaveBeenCalledExactlyOnceWith({
     environmentId: secondary,
-    input: { cwd: "/work/readme.md", editor: "file-manager", reveal: true },
+    input: { cwd: "/work/readme.md", editor: "file-manager", position: {}, reveal: true },
   });
   expect(state.setPreference).not.toHaveBeenCalled();
 });
@@ -165,7 +165,7 @@ it("does not apply file-manager reveal semantics to a code editor", async () => 
   );
   expect(state.run).toHaveBeenCalledExactlyOnceWith({
     environmentId: secondary,
-    input: { cwd: "/work/readme.md", editor: "vscode" },
+    input: { cwd: "/work/readme.md", editor: "vscode", position: {} },
   });
 });
 
@@ -184,6 +184,16 @@ it.each([
     });
   },
 );
+
+it("keeps a numeric colon suffix in an exact plain path", async () => {
+  state.allowed.add(secondary);
+  const open = useOpenInPreferredEditor(secondary, ["vscode"]);
+  await open("/work/report.txt:12", { exactPath: true });
+  expect(state.run).toHaveBeenCalledExactlyOnceWith({
+    environmentId: secondary,
+    input: { cwd: "/work/report.txt:12", position: {}, editor: "vscode" },
+  });
+});
 
 it("opens a saved Devin preference", async () => {
   state.allowed.add(secondary);
