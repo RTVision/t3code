@@ -155,10 +155,6 @@ vi.mock("../remoteOpen", () => ({
   useRemoteCapableEditors: () => [],
   openRemoteEditorUrl: vi.fn(),
 }));
-vi.mock("../hooks/useCopyToClipboard", () => ({
-  writeTextToClipboard: state.copy,
-  useCopyToClipboard: () => ({ copyToClipboard: state.copy, isCopied: false }),
-}));
 vi.mock(import("@t3tools/client-runtime/source-control-clients"), async (original) => {
   const actual = await original();
   return {

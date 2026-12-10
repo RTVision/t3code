@@ -517,7 +517,7 @@ it("opens changed files through authorized terminal and remote GUI routes and bl
     await milestone;
     expect(state.opened).toHaveBeenCalledExactlyOnceWith({
       environmentId: "environment",
-      input: { cwd: "/repo/file.ts", editor: "vscode" },
+      input: { cwd: "/repo/file.ts", editor: "vscode", position: {}, projectRoot: "/repo" },
     });
   } finally {
     if (originalBridge) Object.defineProperty(window, "desktopBridge", originalBridge);
