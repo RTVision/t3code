@@ -63,10 +63,10 @@ const pickPort = Command.make("pick-port", {
   ),
 );
 
-export const probe = (port: number, probeTimeoutMs: number) =>
+export const probe = (port: number, probeTimeoutMs: number, host = "127.0.0.1") =>
   new Promise<"ready" | "refused" | "not-ready">((resolve) => {
     const request = NodeHttp.get(
-      { hostname: "127.0.0.1", port, path: "/", timeout: probeTimeoutMs },
+      { hostname: host, port, path: "/", timeout: probeTimeoutMs },
       (response) => {
         response.resume();
         response.once("end", () => {
@@ -89,13 +89,14 @@ const waitReady = Command.make("wait-ready", {
   port: Argument.Int("port"),
   timeoutMs: Argument.Int("timeout-ms"),
   probeTimeoutMs: Argument.Int("probe-timeout-ms"),
+  host: Argument.Literals("host", ["127.0.0.1", "::1"]).pipe(Argument.withDefault("127.0.0.1")),
 }).pipe(
-  Command.withHandler(({ port, timeoutMs, probeTimeoutMs }) =>
+  Command.withHandler(({ port, timeoutMs, probeTimeoutMs, host }) =>
     Effect.promise(async () => {
       const deadline = Date.now() + timeoutMs;
       let refusedOnly = true;
       while (Date.now() < deadline) {
-        const result = await probe(port, probeTimeoutMs);
+        const result = await probe(port, probeTimeoutMs, host);
         if (result === "ready") return;
         refusedOnly &&= result === "refused";
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -106,7 +107,7 @@ const waitReady = Command.make("wait-ready", {
   ),
 );
 
-/** Prints `<pid> <port>` for a live default-home server, or exits 1. */
+/** Prints `<pid> <port>` with an optional IPv6 loopback host for a live default-home server. */
 const runtimePort = Command.make("runtime-port", {
   runtimeFile: Argument.String("runtime-file"),
 }).pipe(
