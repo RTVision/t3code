@@ -22,15 +22,18 @@ export function resolveSshRuntimePort(runtime: {
       return undefined;
     }
     const origin = new URL(String(runtime.origin ?? ""));
+    const ipv6Loopback = origin.hostname === "[::1]";
     if (
       origin.protocol !== "http:" ||
-      (runtime.launcherPid === undefined && !["127.0.0.1", "localhost"].includes(origin.hostname))
+      (runtime.launcherPid === undefined &&
+        !ipv6Loopback &&
+        !["127.0.0.1", "localhost"].includes(origin.hostname))
     ) {
       return undefined;
     }
     // The launcher owns the port while its server child is being replaced.
     process.kill(ownerPid, 0);
-    return `${pid} ${port}`;
+    return ipv6Loopback ? `${pid} ${port} ::1` : `${pid} ${port}`;
   } catch {
     return undefined;
   }

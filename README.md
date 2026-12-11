@@ -43,6 +43,8 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 
 Download the Windows x64 or Linux x64 installer from [RTVision GitHub Releases](https://github.com/RTVision/t3code/releases). Desktop installers are unsigned.
 
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+
 ### Command line
 
 This installs the `t3` command. Run `t3` to start the server and open the web app.
