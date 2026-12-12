@@ -244,9 +244,7 @@ function toAutoMergeMethod(
   }
 }
 
-function toPullRequest(
-  raw: typeof RawPullRequestSchema.Type,
-): AzureDevOpsPullRequest | null {
+function toPullRequest(raw: typeof RawPullRequestSchema.Type): AzureDevOpsPullRequest | null {
   const headRepositoryNameWithOwner = azureDevOpsHeadRepositoryNameWithOwner(raw);
   const isCrossRepository =
     raw.forkSource == null ? false : raw.forkSource.repository == null ? undefined : true;
