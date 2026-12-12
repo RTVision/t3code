@@ -1,6 +1,6 @@
+// oxlint-disable effecttsgo/node-builtin-import -- Runs the generated runner in a real shell.
 import * as FileSystem from "effect/FileSystem";
 import * as Queue from "effect/Queue";
-// @effect-diagnostics nodeBuiltinImport:off - Runs the generated runner in a real shell.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";

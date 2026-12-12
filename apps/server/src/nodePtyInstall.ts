@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - npm lifecycle script runs outside the Effect server.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- npm lifecycle script runs outside the Effect server.
 import * as NodeChildProcess from "node:child_process";
 
 export function shouldBuildNodePtyFromSource(

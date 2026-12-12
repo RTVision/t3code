@@ -56,8 +56,8 @@ function key() {
 beforeEach(() => {
   state.vim = true;
 
-  vi.stubGlobal("window", new EventTarget());
   vi.stubGlobal("document", { activeElement: null, querySelector: () => null });
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { document }));
   vi.stubGlobal("Element", class extends EventTarget {});
 });
 afterEach(async () => {

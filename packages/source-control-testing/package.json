@@ -12,9 +12,6 @@
       "import": "./src/TestSourceControlHost.ts"
     }
   },
-  "scripts": {
-    "typecheck": "node ../../scripts/typecheck.mjs"
-  },
   "dependencies": {
     "@effect/platform-node": "catalog:",
     "@t3tools/contracts": "workspace:*",

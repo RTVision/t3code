@@ -75,7 +75,7 @@ function normalizeGitLabMergeRequestState(
 }
 
 function projectPathWithNamespace(
-  project: Schema.Schema.Type<typeof GitLabProjectReferenceSchema> | null | undefined,
+  project: typeof GitLabProjectReferenceSchema.Type | null | undefined,
 ): string | null {
   const explicit =
     trimOptionalString(project?.path_with_namespace) ??
@@ -104,7 +104,7 @@ function requestedRepositoryPath(repository: string | undefined): string | null 
 }
 
 function normalizeGitLabMergeRequestRecord(
-  raw: Schema.Schema.Type<typeof GitLabMergeRequestSchema>,
+  raw: typeof GitLabMergeRequestSchema.Type,
   repository?: string,
 ): NormalizedGitLabMergeRequestRecord {
   const targetProjectPath = projectPathWithNamespace(raw.target_project);

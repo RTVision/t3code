@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Packs and executes a real pnpm archive in a disposable filesystem fixture.
+// oxlint-disable effecttsgo/node-builtin-import -- Packs and executes a real pnpm archive in a disposable filesystem fixture.
 import * as NodeAssert from "node:assert/strict";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";

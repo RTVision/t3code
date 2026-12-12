@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Private filesystem fixtures exercise persistence at the external launcher boundary.
+// oxlint-disable effecttsgo/node-builtin-import -- Exercises private filesystem persistence at the external launcher boundary.
 import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

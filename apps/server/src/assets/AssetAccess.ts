@@ -673,10 +673,10 @@ export const issueAssetUrl = Effect.fn("AssetAccess.issueAssetUrl")(function* (i
     case "source-control-image": {
       const url = yield* GiteaAttachment.validateUrl(input.resource.url).pipe(
         Effect.mapError(
-          () =>
+          (error) =>
             new AssetSourceControlImageError({
               resource: input.resource,
-              detail: "The image is not an attachment on the configured Gitea server.",
+              detail: error.detail,
             }),
         ),
       );
