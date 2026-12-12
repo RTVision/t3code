@@ -12,9 +12,6 @@
       "import": "./src/gitea.ts"
     }
   },
-  "scripts": {
-    "typecheck": "node ../../scripts/typecheck.mjs"
-  },
   "dependencies": {
     "@t3tools/contracts": "workspace:*",
     "@t3tools/source-control-azure-devops": "workspace:*",

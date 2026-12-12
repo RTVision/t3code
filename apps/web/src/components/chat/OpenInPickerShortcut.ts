@@ -16,6 +16,7 @@ import { toastManager } from "../ui/toast";
 import { editorLabelForPlatform } from "../../editorLabels";
 import { announce } from "../../lib/announce";
 import { isOpenFavoriteEditorShortcut } from "../../keybindings";
+import { eventDocument, useOwnerWindow } from "../../lib/ownerWindow";
 import { registerCommands } from "../../shortcuts/dispatcher";
 
 /** Marks an OpenInPicker's primary button as the target of `editor.openFavorite`. */
@@ -32,7 +33,9 @@ export function registerOpenFavoriteEditorCommand(): () => void {
       "editor.openFavorite": (event) => {
         if (event.repeat) return false;
         const button = [
-          ...document.querySelectorAll<HTMLButtonElement>(`[${OPEN_FAVORITE_EDITOR_ATTRIBUTE}]`),
+          ...eventDocument(event).querySelectorAll<HTMLButtonElement>(
+            `[${OPEN_FAVORITE_EDITOR_ATTRIBUTE}]`,
+          ),
         ].at(-1);
         if (button === undefined || button.disabled) return false;
         event.preventDefault();
@@ -58,6 +61,7 @@ export function useOpenFavoriteEditorShortcut({
 }) {
   const dispatch = useEditorDispatch(environmentId, availableEditors, openInCwd);
   const preferredEditor = dispatch.choice;
+  const view = useOwnerWindow();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a window keydown listener for the open-in-editor shortcut while enabled
   useEffect(() => {
@@ -88,7 +92,7 @@ export function useOpenFavoriteEditorShortcut({
         announce(m(msg`Opened in ${{ editor: label }}`));
       });
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [dispatch, enabled, keybindings, openInCwd, preferredEditor]);
+    view.addEventListener("keydown", handler);
+    return () => view.removeEventListener("keydown", handler);
+  }, [dispatch, enabled, keybindings, openInCwd, preferredEditor, view]);
 }

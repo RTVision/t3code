@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - This adapter owns detached external terminal processes and private atomic preference files outside Effect subprocess scopes.
+// oxlint-disable effecttsgo/node-builtin-import -- Owns detached external terminal processes and private atomic preference files.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";

@@ -2230,6 +2230,7 @@ export const make = Effect.gen(function* () {
     ...(changeRequest.autoMergeMethod === undefined
       ? {}
       : { autoMergeMethod: changeRequest.autoMergeMethod }),
+    ...(changeRequest.mergeQueue === undefined ? {} : { mergeQueue: changeRequest.mergeQueue }),
   });
 
   const summaryUncached: PullRequestService["Service"]["summary"] = (input) =>
@@ -2363,6 +2364,9 @@ export const make = Effect.gen(function* () {
               ...(changeRequest.autoMergeMethod === undefined
                 ? {}
                 : { autoMergeMethod: changeRequest.autoMergeMethod }),
+              ...(changeRequest.mergeQueue === undefined
+                ? {}
+                : { mergeQueue: changeRequest.mergeQueue }),
               ...(changeRequest.maintainerCanModify === undefined
                 ? {}
                 : { maintainerCanModify: changeRequest.maintainerCanModify }),
@@ -2888,10 +2892,11 @@ export const make = Effect.gen(function* () {
                               .removeAgentCreditsOnMerge,
                         ),
                         Effect.mapError(
-                          () =>
+                          (cause) =>
                             new PullRequestOperationError({
                               operation: "runAction",
                               detail: "Could not read merge settings.",
+                              cause,
                             }),
                         ),
                       )
@@ -4524,9 +4529,7 @@ export const make = Effect.gen(function* () {
         return staleDiff.dropExpired;
       }),
     ),
-    Effect.flatMap((stale) =>
-      Effect.map(Cache.keys(diffCache), (keys) => stale + Array.from(keys).length),
-    ),
+    Effect.zipWith(Cache.keys(diffCache), (stale, keys) => stale + Array.from(keys).length),
     Effect.map((held) => {
       if (held > 0) armDiffSweep();
     }),
@@ -4617,9 +4620,7 @@ export const make = Effect.gen(function* () {
       return listStatsUncached({
         refs: refs.map(refOfCacheKey),
       } as unknown as PullRequestListStatsInput).pipe(
-        Effect.flatMap((result) =>
-          Clock.currentTimeMillis.pipe(Effect.map((at) => ({ result, at }))),
-        ),
+        Effect.zipWith(Clock.currentTimeMillis, (result, at) => ({ result, at })),
       );
     },
     {

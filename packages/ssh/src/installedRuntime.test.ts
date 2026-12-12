@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Executes generated shell scripts against real runtime installations on disk.
+// oxlint-disable effecttsgo/node-builtin-import -- Executes generated shell scripts against real runtime installations on disk.
 import * as NodeCrypto from "node:crypto";
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFSP from "node:fs/promises";

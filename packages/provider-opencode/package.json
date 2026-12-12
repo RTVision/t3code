@@ -45,7 +45,6 @@
     }
   },
   "scripts": {
-    "typecheck": "node ../../scripts/typecheck.mjs",
     "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {

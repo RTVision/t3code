@@ -606,6 +606,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 update servic
           Effect.provideService(HostProcess.Platform, "linux"),
           Effect.provideService(HostProcess.IsExecutable, false),
           Effect.provideService(HostProcess.Environment, {}),
+          Effect.provideService(
+            HttpClient.HttpClient,
+            HttpClient.make(() => Effect.die("unexpected release lookup")),
+          ),
           Effect.provideService(Console.Console, {
             ...globalThis.console,
             log: (...args) => {

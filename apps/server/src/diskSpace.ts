@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Effect has no free-space query.
+// oxlint-disable effecttsgo/node-builtin-import -- Effect has no free-space query.
 /** Reports low free space on the volume holding the T3 home.
  *
  * Monitoring is advisory: failed probes are ignored so the service cannot take down startup.
