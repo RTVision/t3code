@@ -8,11 +8,13 @@ import { expect, it } from "vite-plus/test";
 import manifest from "../package.json" with { type: "json" };
 import { generateSpeechCatalog, renderSpeechCatalog } from "./speech-catalog.ts";
 
+const engineVersion = manifest.dependencies["transcribe-cpp"];
+
 const generate = (models = catalog.models) =>
   generateSpeechCatalog(
     { ...catalog.data, models },
     manifest.devDependencies["@handy-computer/models"],
-    manifest.dependencies["transcribe-cpp"],
+    engineVersion,
   );
 
 it("reproduces the bundled registry byte for byte without upstream requests", async () => {
@@ -22,7 +24,7 @@ it("reproduces the bundled registry byte for byte without upstream requests", as
     await renderSpeechCatalog(
       catalog.data,
       manifest.devDependencies["@handy-computer/models"],
-      manifest.dependencies["transcribe-cpp"],
+      engineVersion,
     ),
   );
   for (const model of generate().models) {
@@ -44,7 +46,7 @@ it("reproduces the bundled registry byte for byte without upstream requests", as
       results: { [parakeet.id]: { accuracy: { en: { error: 3.99 } }, performance: {} } },
     },
     "0.2.3",
-    "0.6.0",
+    engineVersion,
   );
   expect(withoutFrenchOrSpeed.models[0]?.benchmark).toEqual({
     accuracy: { en: { grade: "A-", errorPercent: 3.99 } },
@@ -59,7 +61,7 @@ it("reproduces the bundled registry byte for byte without upstream requests", as
         results: { [parakeet.id]: { accuracy: { en: { error: 3.99 } }, performance } },
       },
       "0.2.3",
-      "0.6.0",
+      engineVersion,
     );
     expect(result.models[0]?.benchmark.secondsPer30s).toEqual({
       cpu: performance.cpu ? 30 / performance.cpu : null,
@@ -80,8 +82,8 @@ it("filters restricted licenses, unsupported roles, engines, architectures and f
     { license: "cc-by-nc" },
     { license: "CC BY-NC 4.0" },
     { license: "custom_NC" },
-    { minEngine: "0.6.1" },
-    { minEngine: "0.7.0" },
+    { minEngine: "0.4.2" },
+    { minEngine: "0.5.0" },
     { family: "future_arch" },
     ...[
       "nested/model.gguf",
@@ -94,7 +96,7 @@ it("filters restricted licenses, unsupported roles, engines, architectures and f
     expect(generate([{ ...model, ...override }]).models).toEqual([]);
   }
   for (const license of ["other", "apache-2.0", "cc-by-4.0", "cc-by-sa-4.0", "unlicense"]) {
-    expect(generate([{ ...model, license, minEngine: "0.6.0" }]).models).toHaveLength(1);
+    expect(generate([{ ...model, license, minEngine: engineVersion }]).models).toHaveLength(1);
   }
   const moonshine = catalog.models.find((entry) => entry.id === "moonshine-tiny-ja")!;
   for (const [id, allowed] of [
