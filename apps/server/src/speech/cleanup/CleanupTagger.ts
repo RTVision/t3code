@@ -74,7 +74,10 @@ export class SpeechCleanupTagger extends Context.Service<
 const make = Effect.gen(function* () {
   // The ONNX release bundles a glibc-only Linux binding.
   if ((yield* HostProcess.Platform) === "linux" && !(yield* HostProcess.GlibcVersion)) {
-    return SpeechCleanupTagger.of({ clean: () => Effect.succeed(undefined), release: Effect.void });
+    return SpeechCleanupTagger.of({
+      clean: Effect.fn("SpeechCleanupTagger.clean")(() => Effect.undefined),
+      release: Effect.void,
+    });
   }
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;

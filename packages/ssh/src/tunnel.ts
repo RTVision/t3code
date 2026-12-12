@@ -2303,9 +2303,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       }).pipe(
         Effect.provideService(Scope.Scope, attemptScope),
         Effect.map((connection) => ({ ...connection, scope: attemptScope })),
-        Effect.onExit((exit) =>
-          Exit.isSuccess(exit) ? Effect.void : Scope.close(attemptScope, Exit.void),
-        ),
+        Effect.onError(() => Scope.close(attemptScope, Exit.void)),
       );
     });
     const connect = (authOptions: SshAuth.SshAuthOptions) =>
@@ -2322,11 +2320,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       key: input.key,
       target: input.resolvedTarget,
       operation: connect,
-    }).pipe(
-      Effect.onExit((exit) =>
-        Exit.isSuccess(exit) ? Effect.void : Scope.close(entryScope, Exit.void),
-      ),
-    );
+    }).pipe(Effect.onError(() => Scope.close(entryScope, Exit.void)));
     let ready = yield* Deferred.make<void, SshEnvironmentEffectError>();
     yield* Deferred.succeed(ready, undefined);
     const tunnelEntry: SshTunnelEntry = {

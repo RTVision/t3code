@@ -125,7 +125,7 @@ export class PreviewBrowserUnsupportedError extends Schema.TaggedError<PreviewBr
 
 export class PreviewBrowserNativeMissingError extends Schema.TaggedError<PreviewBrowserNativeMissingError>()(
   "PreviewBrowserNativeMissingError",
-  {},
+  { cause: Schema.Defect() },
 ) {
   override get message(): string {
     return "T3's browser on musl Linux needs native Chromium. Install Chromium with your package manager, or set T3CODE_PREVIEW_BROWSER_PATH to its executable. On Alpine, run `sudo apk add chromium chromium-swiftshader`, then try again.";
@@ -134,7 +134,7 @@ export class PreviewBrowserNativeMissingError extends Schema.TaggedError<Preview
 
 export class PreviewBrowserExecutableError extends Schema.TaggedError<PreviewBrowserExecutableError>()(
   "PreviewBrowserExecutableError",
-  { executable: Schema.String },
+  { executable: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
     return `T3CODE_PREVIEW_BROWSER_PATH points to a missing, relative, or non-executable file: ${this.executable}. Set it to an absolute Chromium executable on the server host.`;
@@ -212,10 +212,9 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     return PreviewBrowser.of({
       installed,
       executable: installed.pipe(
-        Effect.flatMap((candidate) =>
-          Effect.fromOption(candidate).pipe(
-            Effect.mapError(() => new PreviewBrowserExecutableError({ executable: configured })),
-          ),
+        Effect.flatMap(Effect.fromOption),
+        Effect.mapError(
+          (cause) => new PreviewBrowserExecutableError({ executable: configured, cause }),
         ),
       ),
     });
@@ -229,11 +228,8 @@ export const makePreviewBrowser = Effect.fn("PreviewBrowser.make")(function* (
     return PreviewBrowser.of({
       installed,
       executable: installed.pipe(
-        Effect.flatMap((candidate) =>
-          Effect.fromOption(candidate).pipe(
-            Effect.mapError(() => new PreviewBrowserNativeMissingError()),
-          ),
-        ),
+        Effect.flatMap(Effect.fromOption),
+        Effect.mapError((cause) => new PreviewBrowserNativeMissingError({ cause })),
       ),
     });
   }

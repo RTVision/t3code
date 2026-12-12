@@ -28,6 +28,7 @@ export class GiteaCliError extends Schema.TaggedError<GiteaCliError>()("GiteaCli
   detail: Schema.String,
   status: Schema.optional(Schema.Int),
   retryAt: Schema.optional(Schema.Number),
+  cause: Schema.optional(Schema.Defect()),
 }) {
   override get message(): string {
     return `Gitea failed in ${this.operation}: ${this.detail}`;
@@ -93,8 +94,13 @@ export function decodeGiteaResponse<S extends Schema.Top>(
   }
   return Schema.decodeEffect(Schema.fromJsonString(schema))(response.body).pipe(
     Effect.mapError(
-      () =>
-        new GiteaCliError({ operation, reason: "failed", detail: "Gitea returned invalid JSON." }),
+      (cause) =>
+        new GiteaCliError({
+          operation,
+          reason: "failed",
+          detail: "Gitea returned invalid JSON.",
+          cause,
+        }),
     ),
   );
 }
@@ -147,11 +153,12 @@ export const make = Effect.gen(function* () {
         ? undefined
         : yield* decodeRequestBody(input.body).pipe(
             Effect.mapError(
-              () =>
+              (cause) =>
                 new GiteaCliError({
                   operation: input.operation,
                   reason: "failed",
                   detail: "Invalid Gitea request body.",
+                  cause,
                 }),
             ),
           );
