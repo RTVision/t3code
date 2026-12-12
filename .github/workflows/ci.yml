@@ -702,8 +702,42 @@ jobs:
             args:
               - --filter=@t3tools/scripts...
 
-      - name: Install mobile native static analysis tools
-        run: brew bundle install --file apps/mobile/Brewfile
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Ensure SwiftLint is available
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          command -v swiftlint || brew install swiftlint
+          swiftlint version
+
+      # Install the standalone Kotlin analyzers without provisioning Homebrew's JDKs.
+      - name: Install Kotlin static analysis tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/mobile-native-lint"
+          mkdir -p "$tools"
+          cd "$tools"
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
+            --output ktlint.zip https://github.com/ktlint/ktlint/releases/download/2.0.0/ktlint-2.0.0.zip
+          curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 120 \
+            --output detekt.jar https://github.com/detekt/detekt/releases/download/v1.23.8/detekt-cli-1.23.8-all.jar
+          shasum -a 256 --check <<'SUMS'
+          e3d007d6140127f5323a9c8ddc619ce95ababab3868f87998371cef75ee3b1f6  ktlint.zip
+          2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1  detekt.jar
+          SUMS
+          unzip -q ktlint.zip
+          cat > detekt <<'WRAPPER'
+          #!/bin/sh
+          exec java -jar "$(dirname "$0")/detekt.jar" "$@"
+          WRAPPER
+          chmod +x detekt
+          printf '%s\n' "$tools/ktlint-2.0.0/bin" "$tools" >> "$GITHUB_PATH"
 
       - name: Lint mobile native sources
         run: vp run lint:mobile
