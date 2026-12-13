@@ -13,6 +13,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   ProjectId,
+  ProviderThreadId,
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
@@ -276,9 +277,21 @@ export const ServerProviderUpdateState = Schema.Struct({
 });
 export type ServerProviderUpdateState = typeof ServerProviderUpdateState.Type;
 
+export const McpStartupFailure = Schema.Struct({
+  name: Schema.String,
+  canDisable: Schema.Boolean,
+  definedBy: Schema.Literals(["agent", "settings", "project"]),
+  projectId: Schema.NullOr(ProjectId),
+  // An agent's OAuth flow needs the session that reported the failure.
+  signIn: Schema.optionalKey(
+    Schema.Struct({ threadId: ThreadId, providerThreadId: ProviderThreadId }),
+  ),
+});
+export type McpStartupFailure = typeof McpStartupFailure.Type;
+
 export const ServerProvider = Schema.Struct({
-  // Routing key for the configured instance this snapshot represents. This
-  // is the only stable identity consumers may use for provider routing.
+  mcpStartupFailures: Schema.optionalKey(Schema.Array(McpStartupFailure)),
+  // Only instanceId is stable enough for provider routing.
   instanceId: ProviderInstanceId,
   driver: ProviderDriverKind,
   displayName: Schema.optional(TrimmedNonEmptyString),

@@ -806,10 +806,18 @@ async function restoreDatabaseBackup(
 }
 
 async function discardDatabaseBackup(baseDir: string, updateId: string): Promise<void> {
-  const dirs = [databaseBackupDir(baseDir, updateId), compressedBackupDir(baseDir, updateId)];
-  if (!(await Promise.all(dirs.map(pathExists))).some(Boolean)) return;
-  for (const dir of dirs) await NodeFSP.rm(dir, { recursive: true, force: true });
-  await syncDirectory(NodePath.join(baseDir, "runtime", "db-backup"));
+  for (const backupDir of [
+    databaseBackupDir(baseDir, updateId),
+    compressedBackupDir(baseDir, updateId),
+  ]) {
+    const stagingDir = `${backupDir}.staging`;
+    // Recovery trusts the published directory as a complete snapshot while the update is pending.
+    if (await pathExists(backupDir)) {
+      await NodeFSP.rename(backupDir, stagingDir);
+      await syncDirectory(NodePath.dirname(backupDir));
+    }
+    await NodeFSP.rm(stagingDir, { recursive: true, force: true }).catch(() => undefined);
+  }
 }
 
 export async function readServiceState(filePath: string): Promise<ServiceState> {
@@ -1745,9 +1753,8 @@ export class Launcher {
   }
 
   // Stay idle until the lock frees to avoid supervisor restart loops. A pending update resumes its
-  // trial, since the other owner may have migrated the database past fromVersion. It stays pending
-  // only once its backup is gone, so no later trial, even after a launcher restart, restores it over
-  // the other owner's writes; exit 78 comes before the child opens the database.
+  // trial, since the other owner may have migrated the database past fromVersion. Exit 78 comes
+  // before the child opens the database. Retire the backup so a retry cannot undo the owner's writes.
   async #idleWhileStateDirOwned(): Promise<void> {
     this.#clearTimer();
     const pending = this.#state.update;
