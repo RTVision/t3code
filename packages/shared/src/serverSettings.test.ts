@@ -495,6 +495,15 @@ describe("serverSettings helpers", () => {
   });
 
   it("stores background activity profiles as a versioned object and syncs legacy aliases", () => {
+    expect(
+      Duration.toMillis(
+        resolveServerBackgroundActivitySettings(decodeServerSettings({})).automaticGitFetchInterval,
+      ),
+    ).toBe(300_000);
+    const performance = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
+      backgroundActivity: { profile: "performance" },
+    });
+    expect(Duration.toMillis(performance.automaticGitFetchInterval)).toBe(15_000);
     const next = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
       backgroundActivity: {
         schemaVersion: 1,
@@ -517,7 +526,7 @@ describe("serverSettings helpers", () => {
 
   it("turns legacy interval patches into custom background activity overrides", () => {
     const next = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
-      automaticGitFetchInterval: Duration.seconds(15),
+      automaticGitFetchInterval: Duration.seconds(30),
     });
 
     expect(next.backgroundActivity).toEqual({
@@ -525,43 +534,49 @@ describe("serverSettings helpers", () => {
       profile: "custom",
       baseProfile: "balanced",
       overrides: {
-        automaticGitFetchInterval: Duration.seconds(15),
+        automaticGitFetchInterval: Duration.seconds(30),
       },
     });
     expect(resolveServerBackgroundActivitySettings(next).profile).toBe("balanced");
     expect(
       Duration.toMillis(resolveServerBackgroundActivitySettings(next).automaticGitFetchInterval),
-    ).toBe(15_000);
+    ).toBe(30_000);
   });
 
-  it("preserves legacy background activity settings when applying an unrelated patch", () => {
-    const current = {
-      ...DEFAULT_SERVER_SETTINGS,
-      backgroundActivityProfile: "performance" as const,
-      automaticGitFetchInterval: Duration.seconds(7),
-      providerHealthRefreshInterval: Duration.minutes(4),
-    };
-
-    const next = applyServerSettingsPatch(current, {
-      sourceControlWriterModelSelection: createModelSelection(
-        ProviderInstanceId.make("codex"),
-        "gpt-5.4-mini",
-      ),
-    });
-
-    expect(next.backgroundActivity).toEqual({
-      schemaVersion: 1,
-      profile: "custom",
-      baseProfile: "performance",
-      overrides: {
-        automaticGitFetchInterval: Duration.seconds(7),
+  it.each([
+    { profile: "performance", fetchSeconds: 7 },
+    { profile: "balanced", fetchSeconds: 30 },
+  ] as const)(
+    "preserves legacy $profile background activity settings when applying an unrelated patch",
+    ({ profile, fetchSeconds }) => {
+      const current = {
+        ...DEFAULT_SERVER_SETTINGS,
+        backgroundActivityProfile: profile,
+        automaticGitFetchInterval: Duration.seconds(fetchSeconds),
         providerHealthRefreshInterval: Duration.minutes(4),
-      },
-    });
-    expect(next.backgroundActivityProfile).toBe("performance");
-    expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(7_000);
-    expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(240_000);
-  });
+      };
+
+      const next = applyServerSettingsPatch(current, {
+        sourceControlWriterModelSelection: createModelSelection(
+          ProviderInstanceId.make("codex"),
+          "gpt-5.4-mini",
+        ),
+      });
+
+      expect(next.backgroundActivity).toEqual({
+        schemaVersion: 1,
+        profile: "custom",
+        baseProfile: profile,
+        overrides: {
+          automaticGitFetchInterval: Duration.seconds(fetchSeconds),
+          providerHealthRefreshInterval: Duration.minutes(4),
+        },
+      });
+      expect(next.backgroundActivityProfile).toBe(profile);
+      expect(Duration.toMillis(next.automaticGitFetchInterval)).toBe(fetchSeconds * 1_000);
+      expect(Duration.toMillis(next.providerHealthRefreshInterval)).toBe(240_000);
+    },
+  );
 });
 
 describe("worktreesDirectory", () => {
