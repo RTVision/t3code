@@ -42,6 +42,8 @@ Download the Windows x64 or Linux x64 installer from
 [RTVision GitHub Releases](https://github.com/RTVision/t3code/releases).
 Desktop installers are unsigned.
 
+- **Linux AppImage**: Make the file executable and run it directly (`chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage`). Extracted copies cannot update themselves. If you already extracted the app, point your shortcut to the original AppImage. On Ubuntu or Debian, you can also install the `.deb` and use its launcher.
+
 ### The `t3` command
 
 The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
