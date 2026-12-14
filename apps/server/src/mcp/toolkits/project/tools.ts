@@ -155,7 +155,7 @@ const ThreadLaunchWorkspaceStrategy = Schema.Union([
       Schema.Array(Schema.Struct({ path: TrimmedNonEmptyString }))
         .check(Schema.isMaxLength(PROJECT_TRACKED_FOLDERS_MAX))
         .annotate({
-          description: "Tracked Git folders to give a worktree. Default: all, or none above 8.",
+          description: "Tracked Git folders. Default: all, or none above 8.",
         }),
     ),
   }),
