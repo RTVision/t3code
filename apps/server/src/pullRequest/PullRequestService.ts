@@ -509,11 +509,13 @@ function nextListCursor(
   cursorAdvance = delivered.length,
   resumeAfter?: string,
 ): string | null {
-  if (fetched.length === 0) return null;
-  // Taken from what the host answered rather than from what survived de-duplication: a slice can
-  // be entirely rows already sent — a hundred change requests touched in the same second is one
-  // repository's boring afternoon — and reading "nothing new" as "nothing left" would end the
-  // walk on the instant it was stuck on, with everything older unreachable for good.
+  if (fetched.length === 0) {
+    // A host that filters rows itself can empty a whole slice and still have a place to resume.
+    if (resumeAfter === undefined) return null;
+    const boundary = previous?.updatedBefore ?? "1970-01-01T00:00:00.000Z";
+    return listCursorAt(previous, boundary, fetched, cursorAdvance, resumeAfter);
+  }
+  // Use all fetched rows: a slice containing only duplicates must still advance to older rows.
   const oldest = fetched.reduce((left, right) => (right.updatedAt < left.updatedAt ? right : left));
   return listCursorAt(previous, oldest.updatedAt, fetched, cursorAdvance, resumeAfter);
 }
@@ -803,6 +805,7 @@ function withRateLimitBackoff(
 }
 
 const FILTER_OPTIONS_LIMIT = 100;
+const compareFilterOptionKeys = new Intl.Collator(undefined, { sensitivity: "base" }).compare;
 
 /**
  * Exact matches first, then names that begin with the query, then the rest, so a short query
@@ -827,10 +830,10 @@ function rankFilterOptions<A>(
     }
   }
   const rank = (item: A) => {
+    if (query.length === 0) return 0;
     const texts = input
       .textsOf(item)
       .flatMap((text) => (text ? [foldPullRequestCompletionSearch(text)] : []));
-    if (query.length === 0) return 0;
     if (texts.includes(query)) return 0;
     if (texts.some((text) => text.startsWith(query))) return 1;
     if (texts.some((text) => text.includes(query))) return 2;
@@ -844,9 +847,7 @@ function rankFilterOptions<A>(
     .toSorted(
       (left, right) =>
         left.score - right.score ||
-        (input.hostOrder === true
-          ? 0
-          : left.key.localeCompare(right.key, undefined, { sensitivity: "base" })),
+        (input.hostOrder === true ? 0 : compareFilterOptionKeys(left.key, right.key)),
     );
   return {
     items: ranked.slice(0, FILTER_OPTIONS_LIMIT).map(({ item }) => item),
