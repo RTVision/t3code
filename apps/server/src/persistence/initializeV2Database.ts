@@ -8,6 +8,8 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
+import { missingDatabaseError } from "./databaseMigrationHead.ts";
+import { checkDatabaseFile } from "./Migrations.ts";
 import {
   decodeServiceLauncherContext,
   parseServiceState,
@@ -195,6 +197,8 @@ export const initializeV2Database = Effect.fn("initializeV2Database")(function* 
         cause: new Error("The service launcher supplied invalid startup context."),
       });
     }
+    const error = missingDatabaseError(destinationPath);
+    if (error) return yield* error;
     const temporaryDirectory = yield* fs.makeTempDirectoryScoped({
       directory,
       prefix: `.v2-import-${process.pid}-`,
@@ -226,6 +230,8 @@ export const initializeV2Database = Effect.fn("initializeV2Database")(function* 
       });
     }
     // Publish only a complete snapshot, without replacing an existing V2 database.
+    // Check the exact snapshot before it can become the permanent V2 database.
+    yield* checkDatabaseFile(snapshotPath);
     yield* fs.link(snapshotPath, destinationPath).pipe(
       Effect.catchIf(
         (error) => error.reason._tag === "AlreadyExists",
@@ -235,7 +241,7 @@ export const initializeV2Database = Effect.fn("initializeV2Database")(function* 
   }).pipe(
     Effect.scoped,
     Effect.mapError((cause) =>
-      isV2DatabaseImportError(cause)
+      isV2DatabaseImportError(cause) || cause._tag === "MigrationError"
         ? cause
         : new V2DatabaseImportError({ sourcePath, destinationPath, cause }),
     ),

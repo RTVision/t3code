@@ -12,7 +12,7 @@ import { satisfiesSemverRange } from "@t3tools/shared/semver";
 import * as Schema from "effect/Schema";
 
 // The upstream manifest keys compatibility to upstream releases. Update this when syncing upstream.
-const UPSTREAM_COMPATIBILITY_VERSION = "0.1.11";
+const UPSTREAM_COMPATIBILITY_VERSION = "0.1.16";
 
 const StableVersion = TrimmedNonEmptyString.pipe(
   Schema.check(Schema.makeFilter((value) => /^\d+\.\d+\.\d+$/.test(value))),
