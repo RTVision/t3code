@@ -2104,7 +2104,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       // An alias can move during onboarding. Close this forward without dialing the alias again.
       // Keep the preferred local port so a later rebuild reuses it and stored loopback URLs stay valid.
       tunnels.delete(entry.key);
-      yield* closeTunnelEntry(entry);
+      yield* Scope.close(entry.scope, Exit.void);
     }
   });
 

@@ -690,20 +690,18 @@ describe("MuseAdapterV2", () => {
 
   it.effect("settles a joined report's background workflow after its user turn ends", () =>
     Effect.gen(function* () {
-      const fake = yield* makeFakeMuse();
+      const fake = yield* makeMuse();
       const offered = yield* Deferred.make<void>();
-      const harness = yield* makeHarness(
-        fake,
-        INSTANCE_ID,
-        undefined,
-        undefined,
-        undefined,
-        runtimePolicy,
-        { continuationRequests: { offer: () => Deferred.succeed(offered, undefined) } },
-      );
+      const { harness, thread } = yield* openMuse(fake, {
+        adapterOverrides: {
+          continuationRequests: {
+            offer: () => Deferred.succeed(offered, undefined).pipe(Effect.asVoid),
+          },
+        },
+      });
       yield* fake.emit("turn/started", { turnId: "report-1" });
       yield* Deferred.await(offered);
-      const { nativeId } = yield* startConversation(harness, fake);
+      const { turn, nativeId } = yield* startTurn(thread, fake);
       const workflow = {
         itemId: "report-workflow",
         kind: "workflow",
@@ -713,26 +711,26 @@ describe("MuseAdapterV2", () => {
         entryId: "follow-up",
       };
       yield* fake.emit("item/started", { item: workflow });
-      const started = yield* harness.takeEvent(
+      const started = yield* harness.awaitEventOf(
         "turn_item.updated",
         (event) => event.turnItem.nativeItemRef?.nativeId === workflow.itemId,
       );
       assert.strictEqual(started.turnItem.status, "running");
       yield* fake.emit("turn/completed", { turnId: "report-1", terminal: "completed" });
       yield* fake.emit("turn/completed", { turnId: nativeId, terminal: "completed" });
-      yield* harness.takeEvent("turn.terminal");
-      assert.isTrue(yield* harness.runtime.hasPendingBackgroundWork!);
+      yield* turn.awaitTerminal();
+      assert.isTrue(yield* harness.session.hasPendingBackgroundWork!);
 
       // A matching item ID on an unrelated native turn must not settle this work.
       yield* fake.emit("item/completed", {
         item: { ...workflow, revision: 2, status: "completed", turnId: "unrelated-turn" },
       });
       yield* fake.emit("session/contextUsage", { usedTokens: 41 });
-      yield* harness.takeEvent(
+      yield* harness.awaitEventOf(
         "provider_turn.updated",
         (event) => event.providerTurn.tokenUsage?.usedTokens === 41,
       );
-      assert.isTrue(yield* harness.runtime.hasPendingBackgroundWork!);
+      assert.isTrue(yield* harness.session.hasPendingBackgroundWork!);
 
       yield* fake.emit("item/completed", {
         item: { ...workflow, revision: 2, status: "completed" },
@@ -740,27 +738,31 @@ describe("MuseAdapterV2", () => {
       // The ordered notification stream's usage event is a completion barrier,
       // including in the broken case where the workflow event is discarded.
       yield* fake.emit("session/contextUsage", { usedTokens: 42 });
-      yield* harness.takeEvent(
+      yield* harness.awaitEventOf(
         "provider_turn.updated",
         (event) => event.providerTurn.tokenUsage?.usedTokens === 42,
       );
-      assert.isFalse(yield* harness.runtime.hasPendingBackgroundWork!);
+      assert.isFalse(yield* harness.session.hasPendingBackgroundWork!);
       assert.isTrue(
-        harness.allEvents.some(
-          (event) =>
-            event.type === "turn_item.updated" &&
-            event.turnItem.id === started.turnItem.id &&
-            event.turnItem.status === "completed",
-        ),
+        harness
+          .events()
+          .some(
+            (event) =>
+              event.type === "turn_item.updated" &&
+              event.turnItem.id === started.turnItem.id &&
+              event.turnItem.status === "completed",
+          ),
       );
       assert.isTrue(
-        harness.allEvents.some(
-          (event) =>
-            event.type === "provider_thread.updated" &&
-            event.providerThread.pendingBackgroundTasks?.length === 0,
-        ),
+        harness
+          .events()
+          .some(
+            (event) =>
+              event.type === "provider_thread.updated" &&
+              event.providerThread.pendingBackgroundTasks?.length === 0,
+          ),
       );
-    }).pipe(Effect.scoped, Effect.provide(testLayer)),
+    }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),
   );
 
   it.effect.each([
