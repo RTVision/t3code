@@ -1,5 +1,4 @@
-import { m } from "~/i18n/messages";
-import { msg } from "gt-react";
+import { mSource as m, msg } from "gt-react";
 import type {
   EnvironmentId,
   TerminalEditorCapability,
