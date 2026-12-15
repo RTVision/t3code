@@ -848,7 +848,7 @@ function KeybindingKeyControl({
   } = editor;
   const gt = useGT();
   const m = useMessages();
-  const showPill = !isRecording && keyDraft === row.key && row.key.length > 0 && !isDirty;
+  const showPill = !isRecording && !isDirty;
   return (
     <>
       {isDirty ? (

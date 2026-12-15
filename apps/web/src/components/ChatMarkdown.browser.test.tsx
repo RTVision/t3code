@@ -1519,6 +1519,11 @@ describe("ChatMarkdown inline code paths of another OS", () => {
   const windowsPath = String.raw`C:\Users\alice\Downloads\report.pdf`;
   const posixPath = "/home/alice/notes/plan.md";
 
+  const fileLinkContext = (host: string) => ({
+    cwd: host === "host-windows" ? "C:/Users/alice/project" : "/home/alice/project",
+    threadRef: { environmentId: EnvironmentId.make(host), threadId: ThreadId.make("file-links") },
+  });
+
   it.each([
     // A Linux host cannot reach `C:\…`; the reply names a file on another machine.
     { host: "host-linux", chips: [posixPath] },
@@ -1528,10 +1533,10 @@ describe("ChatMarkdown inline code paths of another OS", () => {
     { host: "host-older", chips: [windowsPath, posixPath] },
   ])("links on $host: $chips", async ({ host, chips }) => {
     setup();
-    await using screen = await renderText(`See \`${windowsPath}\` and \`${posixPath}\`.`, {
-      cwd: host === "host-windows" ? "C:/Users/alice/project" : "/home/alice/project",
-      environmentId: EnvironmentId.make(host),
-    });
+    await using screen = await renderText(
+      `See \`${windowsPath}\` and \`${posixPath}\`.`,
+      fileLinkContext(host),
+    );
     const { container } = screen;
     await vi.waitFor(() =>
       expect(
@@ -1555,10 +1560,10 @@ describe("ChatMarkdown inline code paths of another OS", () => {
     { host: "host-older", chips: [windowsUrlPath, posixPath] },
   ])("links prose paths on $host: $chips", async ({ host, chips }) => {
     setup();
-    await using screen = await renderText(`See ${windowsPath} and ${posixPath}.`, {
-      cwd: host === "host-windows" ? "C:/Users/alice/project" : "/home/alice/project",
-      environmentId: EnvironmentId.make(host),
-    });
+    await using screen = await renderText(
+      `See ${windowsPath} and ${posixPath}.`,
+      fileLinkContext(host),
+    );
     const { container } = screen;
     await vi.waitFor(() =>
       expect(
@@ -1580,10 +1585,10 @@ describe("ChatMarkdown inline code paths of another OS", () => {
     { host: "host-older", labels: ["app.ts · ci/src", "app.ts · project/src"] },
   ])("names chips on $host: $labels", async ({ host, labels }) => {
     setup();
-    await using screen = await renderText("See `C:\\ci\\src\\app.ts` and `src/app.ts`.", {
-      cwd: host === "host-windows" ? "C:/Users/alice/project" : "/home/alice/project",
-      environmentId: EnvironmentId.make(host),
-    });
+    await using screen = await renderText(
+      "See `C:\\ci\\src\\app.ts` and `src/app.ts`.",
+      fileLinkContext(host),
+    );
     await vi.waitFor(() =>
       expect(
         [...screen.container.querySelectorAll(".chat-markdown-file-link")].map(
