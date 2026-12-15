@@ -1,5 +1,4 @@
-import { m } from "../../../i18n/messages";
-import { msg, T, useGT } from "gt-react-native";
+import { getMessages, msg, T, useGT } from "gt-react-native";
 import * as Dialog from "../../../components/ui/Dialog";
 import { useAtomValue } from "@effect/atom-react";
 import type {
@@ -42,8 +41,8 @@ function Action({
 }
 
 function open(url: string) {
-  void tryOpenExternalUrl(url, "pull-request").then((opened) => {
-    if (!opened) Dialog.alert(m(msg("Unable to open CI details")));
+  void tryOpenExternalUrl(url, "pull-request").then(async (opened) => {
+    if (!opened) Dialog.alert((await getMessages())(msg("Unable to open CI details")));
   });
 }
 
