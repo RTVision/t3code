@@ -33,7 +33,7 @@ vi.mock("gt-react", async (importOriginal) => {
   return {
     ...actual,
     useGT: () => sourceGT,
-    useMessages: () => actual.mFallback,
+    useMessages: () => actual.mSource,
   };
 });
 vi.mock("react", async (importOriginal) => {

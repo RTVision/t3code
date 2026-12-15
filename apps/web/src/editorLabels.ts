@@ -1,16 +1,16 @@
 import { EDITORS, type EditorId } from "@t3tools/contracts";
 
 import { getLocalFileManagerName } from "~/lib/utils";
-import { msg } from "gt-react";
+import { mSource, msg } from "gt-react";
 
-import { m, type MessageResolver } from "./i18n/messages";
+import type { MessageResolver } from "./i18n/messages";
 
 const editorLabels = new Map<EditorId, string>(EDITORS.map((editor) => [editor.id, editor.label]));
 
 export function editorLabelForPlatform(
   editorId: EditorId | "neovim",
   platform: string,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   // oxlint-disable-next-line t3code/no-untranslated-copy -- Neovim is a product name.
   if (editorId === "neovim") return "Neovim";
@@ -23,7 +23,7 @@ export function editorLabelForPlatform(
 
 export function openInEditorMenuLabel(
   editorId: EditorId | "neovim" | null,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   if (editorId === "neovim") return resolve(msg`Open in ${{ editor: "Neovim (Terminal)" }}`);
   return editorId === null || editorId === "file-manager"

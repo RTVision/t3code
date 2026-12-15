@@ -54,6 +54,10 @@ vi.mock("@effect/atom-react", () => ({
 vi.mock("./state/shell", () => ({
   shellEnvironment: { openInEditor: { permissionAtom: (environmentId: string) => environmentId } },
 }));
+vi.mock("gt-react", async (importOriginal) => {
+  const gt = await importOriginal<typeof import("gt-react")>();
+  return { ...gt, useMessages: () => gt.mSource };
+});
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.run }));
 vi.mock("./state/session", () => ({
   useEnvironmentScope: (environmentId: string, scope: string) =>

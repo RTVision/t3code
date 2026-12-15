@@ -3,8 +3,7 @@ import {
   type EnvironmentId,
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
-import { m } from "../../i18n/messages";
+import { useMessages, msg } from "gt-react";
 import { useEffect } from "react";
 
 import { useEditorDispatch } from "../../editorPreferences";
@@ -59,6 +58,7 @@ export function useOpenFavoriteEditorShortcut({
   availableEditors: ReadonlyArray<EditorId>;
   openInCwd: string | null;
 }) {
+  const m = useMessages();
   const dispatch = useEditorDispatch(environmentId, availableEditors, openInCwd);
   const preferredEditor = dispatch.choice;
   const view = useOwnerWindow();
@@ -76,7 +76,7 @@ export function useOpenFavoriteEditorShortcut({
       if (!openInCwd || !preferredEditor) return;
 
       event.preventDefault();
-      const label = editorLabelForPlatform(preferredEditor.editor, navigator.platform);
+      const label = editorLabelForPlatform(preferredEditor.editor, navigator.platform, m);
       void dispatch.open({ kind: "directory", path: openInCwd }).then((result) => {
         if (isAtomCommandInterrupted(result)) return;
         if (result._tag === "Failure") {
@@ -94,5 +94,5 @@ export function useOpenFavoriteEditorShortcut({
     };
     view.addEventListener("keydown", handler);
     return () => view.removeEventListener("keydown", handler);
-  }, [dispatch, enabled, keybindings, openInCwd, preferredEditor, view]);
+  }, [m, dispatch, enabled, keybindings, openInCwd, preferredEditor, view]);
 }
