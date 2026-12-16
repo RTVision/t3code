@@ -216,10 +216,8 @@ const layerTest = Layer.mergeAll(
     HttpClient.HttpClient,
     HttpClient.make(() => Effect.die("Unexpected HTTP request")),
   ),
-  Layer.succeed(GiteaCli.GiteaCli, {
+  Layer.mock(GiteaCli.GiteaCli)({
     baseUrl: Option.some("https://forge.test"),
-    request: () => Effect.die("Unexpected Gitea request"),
-    probeAuth: Effect.die("Unexpected Gitea auth probe"),
   }),
   gitHubMediaDriver(() => new Response(null, { status: 404 })),
   layerNoRepositoryIdentities,

@@ -241,7 +241,9 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       if (isBlockedByOpenLayer && doc.querySelector(OPEN_LAYER) !== null) return;
       if (command === "thread.stop" && event.key === "Escape") {
         if (
-          requestedCommand ? doc.querySelector(ESCAPE_LAYER) !== null : deferEscapeStop(event, doc)
+          requestedCommand
+            ? doc.querySelector(ESCAPE_LAYER_SELECTOR) !== null
+            : deferEscapeStop(event, doc)
         )
           return;
       }
