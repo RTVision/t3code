@@ -173,6 +173,7 @@ export interface BitbucketPullRequest {
   readonly headSha: string | null;
   readonly headRepositoryNameWithOwner: string | null;
   readonly baseBranch: string;
+  readonly baseSha: string | null;
   readonly state: PullRequestState;
   readonly isDraft: boolean;
   /**
@@ -270,6 +271,7 @@ function toPullRequest(raw: typeof RawPullRequestSchema.Type): BitbucketPullRequ
     headSha: trimmed(raw.source.commit?.hash),
     headRepositoryNameWithOwner: qualifiedRepository(raw.source.repository?.full_name),
     baseBranch: raw.destination.branch.name,
+    baseSha: trimmed(raw.destination.commit?.hash),
     state: toState(raw),
     isDraft: raw.draft ?? false,
     mergeability: "unknown",
