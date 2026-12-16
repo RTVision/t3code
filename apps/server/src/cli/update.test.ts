@@ -1,5 +1,4 @@
 import * as NetService from "@t3tools/shared/Net";
-import * as ConfigProvider from "effect/ConfigProvider";
 import * as Console from "effect/Console";
 import { Command } from "effect/cli";
 import * as NodeServices from "@effect/platform-node/NodeServices";
