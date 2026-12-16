@@ -67,7 +67,7 @@ export const PullRequestTargetInput = Schema.Struct({
   environmentId: OrchestratorMcpEnvironmentTarget,
   threadId: Schema.optional(
     ThreadId.annotate({
-      description: "Thread. Default: this thread.",
+      description: "Default: this thread.",
     }),
   ),
   url: Schema.optional(
@@ -414,7 +414,7 @@ const LinkPullRequestsTool = Tool.make("link_pull_requests", {
     "Link several PRs to a thread. Use it instead of one `link_pull_request` per PR. URLs that are not PRs come back in `invalidUrls`.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
-    threadId: Schema.optional(ThreadId.annotate({ description: "Thread. Default: this thread." })),
+    threadId: Schema.optional(ThreadId.annotate({ description: "Default: this thread." })),
     urls: Schema.Array(TrimmedNonEmptyString).check(Schema.isMinLength(1)),
   }),
   success: LinkPullRequestsResult,
@@ -446,7 +446,7 @@ const UnlinkPullRequestsTool = Tool.make("unlink_pull_requests", {
     "Unlink a thread's PRs whose last known state is in `states`. Use it instead of one `unlink_pull_request` per PR. PRs with no known state stay linked.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
-    threadId: Schema.optional(ThreadId.annotate({ description: "Thread. Default: this thread." })),
+    threadId: Schema.optional(ThreadId.annotate({ description: "Default: this thread." })),
     states: Schema.Array(PullRequestState).check(Schema.isMinLength(1)),
   }),
   success: UnlinkPullRequestsResult,
@@ -464,7 +464,7 @@ const ListThreadPullRequestsTool = Tool.make("list_thread_pull_requests", {
     "List a thread's PRs, with last known state and stack order (bottom to top). Not an end-of-work check.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
-    threadId: Schema.optional(ThreadId.annotate({ description: "Thread. Default: this thread." })),
+    threadId: Schema.optional(ThreadId.annotate({ description: "Default: this thread." })),
     states: Schema.optional(Schema.Array(PullRequestState)),
     cursor: Schema.optional(Schema.String),
   }),
@@ -701,6 +701,14 @@ export const CreatePullRequestResult = Schema.Struct({
   created: Schema.Boolean.annotate({
     description: "False when the branch already had an open PR.",
   }),
+  stack: Schema.optional(
+    Schema.Struct({
+      number: Schema.Int,
+      url: Schema.String,
+      /** Bottom to top. */
+      numbers: Schema.Array(Schema.Int),
+    }),
+  ),
   note: Schema.optional(Schema.String),
   next: Schema.optional(Schema.String),
 });
@@ -747,7 +755,7 @@ const ReadPullRequestTool = Tool.make("pull_request_read", {
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWithoutForge);
 
 const ListPullRequestsTool = Tool.make("pull_request_list", {
-  description: "List PRs in this thread's repository, recently updated first.",
+  description: "List this repo's PRs, last updated first.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     state: Schema.optional(PullRequestListState.annotate({ description: "Default: open." })),
@@ -774,7 +782,7 @@ const UpdateNames = Schema.Array(TrimmedNonEmptyString).check(
 
 const CreatePullRequestTool = Tool.make("pull_request_create", {
   description:
-    "Push this thread's branch, or `head` when you work in another worktree, then open its PR and link it, or return its open PR.",
+    "Push this branch (other worktree: `head`), open and link its PR or return the existing PR.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
     head: Schema.optional(TrimmedNonEmptyString),
@@ -783,10 +791,12 @@ const CreatePullRequestTool = Tool.make("pull_request_create", {
     base: Schema.optional(TrimmedNonEmptyString),
     draft: Schema.optional(Schema.Boolean),
     private: Schema.optional(Schema.Boolean).annotate({
-      description:
-        "Visible to writers only; the branch never reaches origin. Fails on a host without private PRs.",
+      description: "Writers only. No push to origin. Requires private PR support.",
     }),
     labels: Schema.optional(UpdateNames),
+    stack: Schema.optional(Schema.Boolean).annotate({
+      description: "false: don't join the base PR's stack.",
+    }),
   }),
   success: CreatePullRequestResult,
   failure: PullRequestToolError,

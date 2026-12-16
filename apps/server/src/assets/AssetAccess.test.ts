@@ -20,7 +20,7 @@ import { PROJECT_FAVICON_FALLBACK_MARKER } from "@t3tools/shared/projectFavicon"
 import { MCP_APP_MAX_HTML_BYTES } from "@t3tools/shared/mcpApp";
 import { describe, expect, it } from "@effect/vitest";
 import * as GiteaCli from "../sourceControl/GiteaCli.ts";
-import * as Option from "effect/Option";
+import * as ConfigProvider from "effect/ConfigProvider";
 
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -208,19 +208,21 @@ const layerNoRepositoryIdentities = Layer.succeed(
 );
 
 const encodeAssetAccessError = Schema.encodeEffect(Schema.fromJsonString(AssetAccessError));
-const layerTest = Layer.mergeAll(
+const layerAssetServices = Layer.mergeAll(
   TestClock.layer(),
   NodeHttpPlatform.layer,
-  TestSourceControlHost.layer({}),
+  TestSourceControlHost.layer({
+    process: {
+      run: ({ command, args }) =>
+        command === "tea" && args[0] === "login" && args[1] === "list"
+          ? Effect.succeed(TestSourceControlHost.processOutput("[]"))
+          : Effect.die(`Unexpected ${command} command`),
+    },
+  }),
   Layer.succeed(
     HttpClient.HttpClient,
     HttpClient.make(() => Effect.die("Unexpected HTTP request")),
   ),
-  Layer.succeed(GiteaCli.GiteaCli, {
-    baseUrl: Option.some("https://forge.test"),
-    request: () => Effect.die("Unexpected Gitea request"),
-    probeAuth: Effect.die("Unexpected Gitea auth probe"),
-  }),
   gitHubMediaDriver(() => new Response(null, { status: 404 })),
   layerNoRepositoryIdentities,
   layerConfig,
@@ -235,6 +237,16 @@ const layerTest = Layer.mergeAll(
   ),
   WorkspacePreviewRevisions.layer,
 ).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
+
+const layerTest = GiteaCli.layer.pipe(
+  Layer.provide(
+    ConfigProvider.layer(
+      ConfigProvider.fromEnv({ env: { T3CODE_GITEA_BASE_URL: "https://forge.test" } }),
+    ),
+  ),
+  Layer.orDie,
+  Layer.provideMerge(layerAssetServices),
+);
 
 it.layer(layerOrchestrator, { excludeTestServices: true })("AssetAccess", (it) => {
   describe("readMcpAppHtml", () => {
