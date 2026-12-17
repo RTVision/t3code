@@ -52,8 +52,8 @@ function ThreadFindHarness() {
           focusRequestId={0}
           onRetry={() => {}}
           onQueryChange={() => {}}
-          onNext={() => {}}
-          onPrevious={() => {}}
+          stepRef={null}
+          onStep={() => {}}
           onClose={close}
         />
         <input ref={composerRef} data-testid="composer-editor" aria-label="Composer" />

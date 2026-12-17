@@ -1488,7 +1488,7 @@ export function pullRequestDetailToVcsStatus(
 
 /** CI reads and submission state shared by every mounted view in an environment. */
 export function createPullRequestCiEnvironmentAtoms<R, E>(
-  runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
+  runtime: PullRequestRefreshRuntime<R, E>,
   refreshes = createPullRequestRefreshAtomFamily(runtime),
   commandScheduler = createAtomCommandScheduler(),
 ) {
