@@ -109,22 +109,20 @@ vi.mock("~/state/query", () => ({
     error: null,
   }),
 }));
-vi.mock("~/composerDraftStore", () => ({
-  useComposerDraftStore: (
-    select: (store: {
-      getDraftSession: () => typeof state.draft;
-      getDraftThreadByRef: () => typeof state.draft;
-      setDraftThreadContext: (_target: unknown, input: { branch: string }) => void;
-    }) => unknown,
-  ) =>
-    select({
-      getDraftSession: () => state.draft,
-      getDraftThreadByRef: () => state.draft,
-      setDraftThreadContext: (_target, input) => {
-        if (state.draft) state.draft.branch = input.branch;
-      },
-    }),
-}));
+vi.mock("~/composerDraftStore", () => {
+  const store = {
+    getDraftThread: () => state.draft,
+    setDraftThreadContext: (_target: unknown, input: { branch: string }) => {
+      if (state.draft) state.draft.branch = input.branch;
+    },
+  };
+  return {
+    useComposerDraftStore: Object.assign(
+      (select: (drafts: typeof store) => unknown) => select(store),
+      { getState: () => store },
+    ),
+  };
+});
 vi.mock("~/state/sourceControlActions", () => ({
   useSourceControlActionRunning: () => false,
   useVcsInitAction: () => ({}),
