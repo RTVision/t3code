@@ -118,7 +118,7 @@ describe("WSL IPC", () => {
       const state = yield* getWslState.handler(undefined).pipe(
         Effect.provideService(DesktopWslEnvironment.DesktopWslEnvironment, {
           ...wsl,
-          isAvailable: Effect.die("must not probe WSL"),
+          recheckAvailability: Effect.die("must not probe WSL"),
           listDistros: Effect.die("must not enumerate distros"),
         }),
         Effect.flatMap(decodeWslState),
@@ -179,6 +179,34 @@ describe("WSL IPC", () => {
       });
       assert.deepEqual(relaunchReasons, []);
     }).pipe(Effect.provide(layer));
+  });
+
+  it.effect("stops listing distros once WSL is uninstalled while Desktop is open", () => {
+    const ubuntu = { name: "Ubuntu", isDefault: true, version: 2 as const };
+    let installed = true;
+    const readState = getWslState.handler(undefined).pipe(Effect.flatMap(decodeWslState));
+    return Effect.gen(function* () {
+      const before = yield* readState;
+      assert.deepEqual([before.available, before.distros], [true, [ubuntu]]);
+      installed = false;
+      const removed = yield* readState;
+      assert.deepEqual([removed.available, removed.distros], [false, []]);
+      installed = true;
+      const restored = yield* readState;
+      assert.deepEqual([restored.available, restored.distros], [true, [ubuntu]]);
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          DesktopAppSettings.layerTest(),
+          DesktopWslEnvironment.layerTest({
+            isAvailable: true,
+            recheckAvailability: () => installed,
+            distros: [ubuntu],
+          }),
+          layerWslBackend(),
+        ),
+      ),
+    );
   });
 
   it.effect("stages WSL-only preferences and relaunches only after enabling", () => {

@@ -12,6 +12,8 @@ import type {
   PullRequestActivity,
   PullRequestActor,
   PullRequestViewedFiles,
+  PullRequestArtifacts,
+  PullRequestArtifactsInput,
   PullRequestReferenceCandidate,
   PullRequestReferenceSigil,
   PullRequestBaseComparison,
@@ -366,6 +368,22 @@ export interface ProviderRepositoryRef {
   readonly host: string;
 }
 
+export type ProviderArtifactsInput = ProviderRepositoryRef &
+  Pick<PullRequestArtifactsInput, "number" | "page" | "headSha">;
+
+export interface ProviderArtifacts {
+  readonly items: ReadonlyArray<
+    PullRequestArtifacts["items"][number] & {
+      readonly type: string;
+      readonly updatedAt: string;
+      readonly body: string;
+      readonly truncated: boolean;
+      readonly html?: string;
+    }
+  >;
+  readonly hasNextPage: boolean;
+}
+
 /**
  * One host's change requests. Implementations own their own tool and JSON shapes and hand back
  * the neutral types above; anything a host cannot do is declared in `capabilities` rather than
@@ -542,6 +560,10 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     input: ProviderRepositoryRef & { readonly number: number },
     mode?: "conversation" | ProviderRemarkCursor,
   ) => Effect.Effect<ProviderChangeRequestActivity, PullRequestProviderError>;
+
+  readonly getChangeRequestArtifacts?: (
+    input: ProviderArtifactsInput,
+  ) => Effect.Effect<ProviderArtifacts, PullRequestProviderError>;
 
   readonly getReviewThreadComments?: (
     input: ProviderRepositoryRef & {

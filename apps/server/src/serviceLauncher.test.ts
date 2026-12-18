@@ -21,6 +21,7 @@ import {
 import {
   type BackupSpaceProbe,
   databaseBackupAdmission,
+  countExtents,
   Launcher,
   pruneRuntimeVersions,
   main,
@@ -1466,41 +1467,57 @@ if (context.update?.status === "pending") {
       }),
   );
 
-  it.effect.each(["wal", "delete", "wal-crash", "wal-bad-copy", "wal-bad-header"] as const)(
-    "backs up a %s database and restores its final state",
-    (scenario) =>
-      Effect.gen(function* () {
-        const fs = yield* FileSystem.FileSystem;
-        const path = yield* Path.Path;
-        const journalMode = scenario === "delete" ? "delete" : "wal";
-        const crash = scenario === "wal-crash";
-        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-online-" });
-        const statePath = path.join(root, "runtime", "service-state.json");
-        const databasePath = path.join(root, "userdata", "state.sqlite");
-        const observationsPath = path.join(root, "observations.json");
-        yield* fs.makeDirectory(path.dirname(databasePath), { recursive: true });
-        // SQLite keeps -wal beside the symlink's target, so the backup must restore it there.
-        yield* fs.symlink("actual.sqlite", databasePath);
-        const seed = new NodeSqlite.DatabaseSync(databasePath);
-        seed.exec(`
+  it.effect.each([
+    "wal",
+    "delete",
+    "wal-crash",
+    "wal-bad-copy",
+    "wal-bad-header",
+    "wal-bystander",
+    "wal-idle-connection",
+  ] as const)("backs up a %s database and restores its final state", (scenario) =>
+    Effect.gen(function* () {
+      // macOS `cp -c` replaces the file, so a connection that predates the restore cannot write.
+      if (scenario === "wal-idle-connection" && (yield* HostProcess.Platform) === "darwin") return;
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const journalMode = scenario === "delete" ? "delete" : "wal";
+      const crash = scenario === "wal-crash";
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-online-" });
+      const statePath = path.join(root, "runtime", "service-state.json");
+      const databasePath = path.join(root, "userdata", "state.sqlite");
+      const observationsPath = path.join(root, "observations.json");
+      yield* fs.makeDirectory(path.dirname(databasePath), { recursive: true });
+      // SQLite keeps -wal beside the symlink's target, so the backup must restore it there.
+      yield* fs.symlink("actual.sqlite", databasePath);
+      const seed = new NodeSqlite.DatabaseSync(databasePath);
+      seed.exec(`
         PRAGMA journal_mode = ${journalMode};
         CREATE TABLE orchestration_events (sequence INTEGER PRIMARY KEY, payload TEXT NOT NULL);
         WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 500)
         INSERT INTO orchestration_events (payload) SELECT 'before the update ' || i FROM n;
       `);
-        seed.close();
+      seed.close();
 
-        const encoded = JSON.stringify({
-          root,
-          databasePath,
-          observationsPath,
-          journalMode,
-          crash,
-          damageCopy: scenario === "wal-bad-copy",
-          damageHeader: scenario === "wal-bad-header",
-        });
-        const childSource = `
+      const encoded = JSON.stringify({
+        root,
+        databasePath,
+        observationsPath,
+        journalMode,
+        crash,
+        damageCopy: scenario === "wal-bad-copy",
+        damageHeader: scenario === "wal-bad-header",
+        bystander:
+          scenario === "wal-bystander"
+            ? "reader"
+            : scenario === "wal-idle-connection"
+              ? "idle"
+              : null,
+      });
+      const childSource = `
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
 const paths = ${encoded};
 const context = JSON.parse(process.env.T3_SERVICE_LAUNCHER_CONTEXT);
@@ -1514,6 +1531,39 @@ if (context.update?.status === "pending") {
   trial.close();
   process.exit(1);
 } else if (context.update === undefined) {
+  if (paths.bystander) {
+    // A CLI command or sqlite3 session that opened the database before the update. The reader
+    // closes after the rollback, which used to checkpoint into and delete the restored files.
+    // The idle one first uses its connection after the rollback and must see the restored file.
+    // Named pipes: each side blocks until the other writes, with no polling.
+    execFileSync("mkfifo", [paths.root + "/close-bystander", paths.root + "/bystander-closed"]);
+    const bystander = spawn(process.execPath, ["--input-type=module", "-e", \`
+      import { DatabaseSync } from "node:sqlite";
+      import { readFile, writeFile } from "node:fs/promises";
+      const db = new DatabaseSync(\${JSON.stringify(paths.databasePath)});
+      const idle = \${JSON.stringify(paths.bystander === "idle")};
+      if (!idle) db.prepare("SELECT count(*) FROM orchestration_events").get();
+      process.stdout.write("ready");
+      // A blocked pipe open keeps process.exit from finishing; a signal ends the process.
+      setTimeout(() => process.kill(process.pid, "SIGKILL"), 60_000);
+      await readFile(\${JSON.stringify(paths.root)} + "/close-bystander");
+      let result = "closed";
+      try {
+        if (idle) db.exec("INSERT INTO orchestration_events (payload) VALUES ('from bystander')");
+        db.close();
+      } catch {
+        result = "failed";
+      }
+      await writeFile(\${JSON.stringify(paths.root)} + "/bystander-closed", result);
+      process.exit(0);
+    \`], { detached: true, stdio: ["ignore", "pipe", "ignore"] });
+    await new Promise((resolve, reject) => {
+      bystander.stdout.once("data", resolve);
+      bystander.once("exit", () => reject(new Error("The bystander exited before it was ready.")));
+    });
+    bystander.stdout.destroy();
+    bystander.unref();
+  }
   const db = new DatabaseSync(paths.databasePath);
   db.exec("PRAGMA busy_timeout = 5000;");
   db.exec("PRAGMA journal_mode = " + paths.journalMode + ";");
@@ -1548,72 +1598,90 @@ if (context.update?.status === "pending") {
   }
   process.send({ type: "request-update", targetVersion: "1.1.0", dbPath: paths.databasePath });
 } else {
+  if (paths.bystander) {
+    // The bystander closes after the restore and before this server opens the database.
+    // A bystander that is gone never opens its end of the pipes. A blocked pipe open keeps
+    // process.exit from finishing, so fail with a signal instead of hanging.
+    setTimeout(() => process.kill(process.pid, "SIGKILL"), 30_000);
+    await writeFile(paths.root + "/close-bystander", "close");
+    if ((await readFile(paths.root + "/bystander-closed", "utf8")) !== "closed") process.exit(1);
+    const db = new DatabaseSync(paths.databasePath);
+    db.exec("INSERT INTO orchestration_events (payload) VALUES ('after rollback')");
+    db.close();
+  }
   process.exit(0);
 }
 `;
-        for (const version of ["1.0.0", "1.1.0"]) {
-          yield* writeFakeRuntime(
-            fs,
-            path,
-            path.join(root, "runtime", "versions", version),
-            childSource,
-          );
-        }
-        yield* Effect.promise(() =>
-          writeServiceState(statePath, {
-            protocol: SERVICE_LAUNCHER_PROTOCOL,
-            activeVersion: "1.0.0",
-          }),
+      for (const version of ["1.0.0", "1.1.0"]) {
+        yield* writeFakeRuntime(
+          fs,
+          path,
+          path.join(root, "runtime", "versions", version),
+          childSource,
         );
+      }
+      yield* Effect.promise(() =>
+        writeServiceState(statePath, {
+          protocol: SERVICE_LAUNCHER_PROTOCOL,
+          activeVersion: "1.0.0",
+        }),
+      );
+      const launcher = new Launcher(
+        root,
+        yield* Effect.promise(() => readServiceState(statePath)),
+        {
+          backupSpaceProbe: { canClone: async () => false },
+        },
+      );
+      yield* Effect.promise(() =>
+        launcher.run().then(
+          () => Promise.reject(new Error("launcher unexpectedly completed")),
+          () => Promise.resolve(),
+        ),
+      );
 
-        const launcher = new Launcher(
-          root,
-          yield* Effect.promise(() => readServiceState(statePath)),
-          {
-            backupSpaceProbe: { canClone: async () => false },
-          },
-        );
-        yield* Effect.promise(() =>
-          launcher.run().then(
-            () => Promise.reject(new Error("launcher unexpectedly completed")),
-            () => Promise.resolve(),
-          ),
-        );
-
-        const state = yield* Effect.promise(() => readServiceState(statePath));
-        assert.equal(state.update?.status, "rolled-back");
-        const observed = JSON.parse(yield* fs.readFileString(observationsPath));
-        // A WAL database's main file is copied before the server is asked to stop; others fall back offline.
+      const state = yield* Effect.promise(() => readServiceState(statePath));
+      assert.equal(state.update?.status, "rolled-back");
+      const observed = JSON.parse(yield* fs.readFileString(observationsPath));
+      // A WAL database's main file is copied before the server is asked to stop; others fall back offline.
+      assert.deepEqual(
+        observed.backupsAtStop,
+        journalMode === "wal" && !crash ? [["database"]] : [],
+      );
+      assert.isAbove(observed.rows, crash ? 500 : 501);
+      // Only the online copy holds no -shm: the offline fallback copies the one the server left.
+      if (scenario === "wal" || scenario === "delete") {
         assert.deepEqual(
-          observed.backupsAtStop,
-          journalMode === "wal" && !crash ? [["database"]] : [],
+          JSON.parse(yield* fs.readFileString(`${observationsPath}.trial`)),
+          journalMode === "wal" ? ["database", "database-wal"] : ["database.zst"],
         );
-        assert.isAbove(observed.rows, crash ? 500 : 501);
-        if (scenario === "wal" || scenario === "delete") {
-          assert.deepEqual(
-            JSON.parse(yield* fs.readFileString(`${observationsPath}.trial`)),
-            journalMode === "wal" ? ["database", "database-wal"] : ["database.zst"],
-          );
-        }
-        const restored = new NodeSqlite.DatabaseSync(databasePath);
-        try {
-          assert.equal(restored.prepare("PRAGMA integrity_check").get()?.integrity_check, "ok");
-          assert.equal(
-            restored.prepare("SELECT count(*) AS n FROM orchestration_events").get()?.n,
-            observed.rows,
-          );
-          assert.equal(
-            restored
-              .prepare(
-                "SELECT count(*) AS n FROM orchestration_events WHERE payload = 'last write before stopping'",
-              )
-              .get()?.n,
-            1,
-          );
-        } finally {
-          restored.close();
-        }
-      }),
+      }
+      const restored = new NodeSqlite.DatabaseSync(databasePath);
+      try {
+        assert.equal(restored.prepare("PRAGMA integrity_check").get()?.integrity_check, "ok");
+        assert.equal(
+          restored.prepare("SELECT count(*) AS n FROM orchestration_events").get()?.n,
+          observed.rows +
+            (scenario === "wal-bystander" ? 1 : scenario === "wal-idle-connection" ? 2 : 0),
+        );
+        assert.equal(
+          restored
+            .prepare("SELECT count(*) AS n FROM orchestration_events WHERE payload = 'trial'")
+            .get()?.n,
+          0,
+        );
+        assert.equal(
+          restored
+            .prepare(
+              "SELECT count(*) AS n FROM orchestration_events WHERE payload = 'last write before stopping'",
+            )
+            .get()?.n,
+          1,
+        );
+      } finally {
+        restored.close();
+      }
+    }),
   );
 
   it.effect.each(["full", "slow"] as const)(
@@ -2295,6 +2363,40 @@ setInterval(() => {}, 1_000);
       assert.deepEqual(blocker, { fullCopyFits: true });
       assert.isFalse(yield* fs.exists(orphan));
       assert.isTrue(yield* fs.exists(path.join(completed, "database")));
+    }),
+  );
+
+  it.effect("refuses updates when btrfs metadata cannot hold a reflinked backup", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-metadata-" });
+      const databasePath = path.join(root, "state.sqlite");
+      yield* writeSparseFile(databasePath, 8 * 1024 ** 3);
+      const check = (
+        metadata: { readonly free: number; readonly needed: number } | undefined,
+        cloneable = true,
+      ) =>
+        Effect.promise(() =>
+          databaseBackupAdmission(root, databasePath, {
+            readFreeBytes: () => Promise.resolve(1024 ** 4),
+            canClone: () => Promise.resolve(cloneable),
+            readCloneMetadataSpace: () => Promise.resolve(metadata),
+          }).then((result) => result.refusal),
+        );
+
+      const tight = { free: 256 * 1024 ** 2, needed: 512 * 1024 ** 2 };
+      assert.isUndefined(yield* check(undefined));
+      assert.isUndefined(yield* check({ free: 1024 ** 3, needed: 512 * 1024 ** 2 }));
+      assert.isUndefined(yield* check(tight, false));
+      const blocker = yield* check(tight);
+      assert.include(blocker ?? "", "metadata");
+      assert.include(blocker ?? "", "512 MB needed, 256 MB free");
+      assert.include(blocker ?? "", "The server was not stopped");
+      // A missing filefrag must leave the extent count unknown, not guess one per page.
+      assert.isUndefined(
+        yield* Effect.promise(() => countExtents(databasePath, path.join(root, "no-filefrag"))),
+      );
     }),
   );
 });
