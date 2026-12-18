@@ -65,27 +65,39 @@ export function CliCommandSettingsRow() {
     ? resolve(
         msg`Another t3 at ${{ path: state.shadowedBy }} runs first in a new terminal. Remove it to use T3 Code's.`,
       )
-    : !installed
-      ? resolve(msg("Run T3 Code's CLI as `t3` from any terminal."))
-      : state.installedPath?.toLowerCase().endsWith(".cmd")
+    : state.wslDistro !== undefined
+      ? !installed
         ? resolve(
-            msg`Installed at ${{ path: state.installedPath }}. Its folder was added to your user PATH. Other t3 commands may take precedence. Run this full path to use the desktop version.`,
+            msg`Run T3 Code's CLI as \`t3\` from any terminal in WSL (${{ distro: state.wslDistro }}).`,
           )
         : state.onPath
           ? resolve(
-              msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,
+              msg`Installed in WSL (${{ distro: state.wslDistro }}) at ${{ path: state.installedPath }}. Open a new WSL terminal to use it.`,
             )
-          : state.pathSetup?.added
+          : resolve(
+              msg`Installed in WSL (${{ distro: state.wslDistro }}) at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`t3\`.`,
+            )
+      : !installed
+        ? resolve(msg("Run T3 Code's CLI as `t3` from any terminal."))
+        : state.installedPath?.toLowerCase().endsWith(".cmd")
+          ? resolve(
+              msg`Installed at ${{ path: state.installedPath }}. Its folder was added to your user PATH. Other t3 commands may take precedence. Run this full path to use the desktop version.`,
+            )
+          : state.onPath
             ? resolve(
-                msg`Installed at ${{ path: state.installedPath }} and added to PATH in ${{ file: state.pathSetup.file }}. Open a new terminal to use it.`,
+                msg`Installed at ${{ path: state.installedPath }}. Open a new terminal to use it.`,
               )
-            : state.pathSetup
+            : state.pathSetup?.added
               ? resolve(
-                  msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
+                  msg`Installed at ${{ path: state.installedPath }} and added to PATH in ${{ file: state.pathSetup.file }}. Open a new terminal to use it.`,
                 )
-              : resolve(
-                  msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`t3\`.`,
-                );
+              : state.pathSetup
+                ? resolve(
+                    msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
+                  )
+                : resolve(
+                    msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`t3\`.`,
+                  );
 
   return (
     <SettingsRow

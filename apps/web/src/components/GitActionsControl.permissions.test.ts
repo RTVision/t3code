@@ -36,12 +36,15 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@effect/atom-react", () => ({
   useAtomMount: () => undefined,
-  useAtomValue: (atom: unknown) =>
-    atom === "editor-permission"
-      ? state.scopes.has(AuthOrchestrationOperateScope)
-      : atom === "vcs-state"
-        ? { isRunning: false }
-        : { availableEditors: ["vscode"], settings: DEFAULT_SERVER_SETTINGS },
+  useAtomValue: (atom: unknown, select?: (value: unknown) => unknown) => {
+    const value =
+      atom === "editor-permission"
+        ? state.scopes.has(AuthOrchestrationOperateScope)
+        : atom === "vcs-state"
+          ? { isRunning: false }
+          : { availableEditors: ["vscode"], settings: DEFAULT_SERVER_SETTINGS };
+    return select ? select(value) : value;
+  },
 }));
 vi.mock("~/state/entities", () => ({
   useThreadProjection: (ref: unknown) =>

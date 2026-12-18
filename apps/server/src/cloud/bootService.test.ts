@@ -16,7 +16,7 @@ import { HttpClient } from "effect/http";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as ProcessRunner from "../processRunner.ts";
-import { serviceLauncherLockPath } from "../serviceLauncher.ts";
+import { restoreMarkerPath, serviceLauncherLockPath } from "../serviceLauncher.ts";
 import * as BootService from "./bootService.ts";
 import { pinnedRuntimePaths } from "./pinnedRuntime.ts";
 import { runServicePreflight } from "./servicePreflight.ts";
@@ -696,7 +696,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       expect(yield* discoveredService.uninstall).toBe(true);
       expect(yield* fs.exists(unitPath)).toBe(false);
       expect((yield* discoveredService.status).installed).toBe(false);
-      expect(yield* fs.exists(statePath)).toBe(false);
+      expect(yield* fs.readFileString(statePath)).toBe(pendingState);
       // systemd can take 90s to stop, exceeding the runner's 60s default.
       expect(timeouts.get("systemctl --user disable --now t3code.service")).toEqual(
         Duration.seconds(120),
@@ -746,6 +746,74 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
           protocol: SERVICE_LAUNCHER_PROTOCOL,
           activeVersion: "1.2.3",
         });
+      }),
+  );
+
+  it.effect.each(["linux", "darwin"] as const)(
+    "installs again after the service was uninstalled during a pending update on %s",
+    (platform) =>
+      Effect.gen(function* () {
+        const { service, fs, statePath } = yield* makeHarness(platform);
+        yield* service.install();
+        yield* fs.writeFileString(
+          statePath,
+          JSON.stringify({
+            protocol: SERVICE_LAUNCHER_PROTOCOL,
+            activeVersion: "1.2.3",
+            update: {
+              id: "interrupted-update",
+              fromVersion: "1.2.3",
+              targetVersion: "1.2.4",
+              dbPath: "/state.sqlite",
+              status: "pending",
+            },
+          }),
+        );
+        expect(yield* service.uninstall).toBe(true);
+
+        yield* service.install();
+
+        expect(parseServiceState(yield* fs.readFileString(statePath))).toEqual({
+          protocol: SERVICE_LAUNCHER_PROTOCOL,
+          activeVersion: "1.2.3",
+        });
+        expect((yield* service.status).installed).toBe(true);
+      }),
+  );
+
+  it.effect.each(["plain", "compressed"] as const)(
+    "keeps an interrupted %s rollback for the old launcher after uninstall on linux",
+    (backup) =>
+      Effect.gen(function* () {
+        const { service, fs, baseDir, statePath } = yield* makeHarness();
+        const path = yield* Path.Path;
+        yield* service.install();
+        const pendingState = JSON.stringify({
+          protocol: SERVICE_LAUNCHER_PROTOCOL,
+          activeVersion: "1.2.3",
+          update: {
+            id: "interrupted-rollback",
+            fromVersion: "1.2.3",
+            targetVersion: "1.2.4",
+            dbPath: "/state.sqlite",
+            status: "pending",
+          },
+        });
+        yield* fs.writeFileString(statePath, pendingState);
+        const marker = restoreMarkerPath(baseDir, "interrupted-rollback", backup === "compressed");
+        yield* fs.makeDirectory(path.dirname(marker), { recursive: true });
+        yield* fs.writeFileString(marker, "");
+        expect(yield* service.uninstall).toBe(true);
+
+        const error = yield* service.install().pipe(Effect.flip);
+
+        expect(error).toMatchObject({
+          _tag: "BootServiceUpdatePendingError",
+          recoveryCommand: expect.stringContaining(
+            "/runtime/versions/1.2.3/t3' __service-launcher",
+          ),
+        });
+        expect(yield* fs.readFileString(statePath)).toBe(pendingState);
       }),
   );
 
