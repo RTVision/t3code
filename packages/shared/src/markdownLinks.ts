@@ -1,10 +1,11 @@
+/// <reference types="remark-math" />
+
 // STOP USING SLOPPY WORKAROUNDS AND REGEX BULLSHIT TO FIX PROBLEMS HERE.
 // Use the parser properly, otherwise we'll end up writing a sloppy regex Markdown
 // parser inside our own Markdown plugins.
 
 import type { ElementContent } from "hast";
 import type { PhrasingContent } from "mdast";
-import type {} from "remark-math";
 import { decodeString } from "micromark-util-decode-string";
 import type { mediaKindFromPath } from "./mediaPreview.ts";
 import {
