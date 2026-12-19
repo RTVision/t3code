@@ -43,6 +43,21 @@ vi.mock(import("../../state/session"), async (importOriginal) => {
       )) as never,
   };
 });
+vi.mock(import("../../connection/catalog"), async (importOriginal) => {
+  const { Atom } = await import("effect/reactivity");
+  const actual = await importOriginal();
+  const catalogValueAtom = Atom.make({
+    isReady: true,
+    entries: new Map([[EnvironmentId.make("selected"), { target: { label: "Test host" } }]]),
+  });
+  return {
+    ...actual,
+    environmentCatalog: {
+      ...actual.environmentCatalog,
+      catalogValueAtom: catalogValueAtom as never,
+    },
+  };
+});
 vi.mock("../../state/shell", async () => {
   const { Atom } = await import("effect/reactivity");
   return {
@@ -55,7 +70,6 @@ vi.mock("../../state/shell", async () => {
   };
 });
 vi.mock("../../state/use-atom-command", () => ({ useAtomCommand: () => state.run }));
-vi.mock("../../state/environments", () => ({ useEnvironment: () => ({ label: "Test host" }) }));
 vi.mock("../../terminalEditors", () => ({
   useTerminalEditor: () => ({
     capability: { preferenceKey: "", state: "unavailable" },
@@ -112,7 +126,7 @@ async function setup() {
       const node = (
         <OpenInPicker
           environmentId={selected}
-          keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+          openFavoriteEditorShortcutLabel={null}
           availableEditors={availableEditors}
           openInCwd={openInCwd}
           fileManagerAction={fileManagerAction}
