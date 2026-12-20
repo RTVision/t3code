@@ -53,7 +53,7 @@ function layerLifecycle(relaunchReasons: Array<string>) {
         Effect.sync(() => {
           relaunchReasons.push(reason);
         }),
-      register: Effect.void,
+      register: () => Effect.void,
     }),
   );
 }
