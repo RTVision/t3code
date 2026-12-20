@@ -1764,7 +1764,9 @@ if (context.update?.status === "pending") {
       if (scenario === "wal" || scenario === "delete") {
         assert.deepEqual(
           JSON.parse(yield* fs.readFileString(`${observationsPath}.trial`)),
-          journalMode === "wal" ? ["database", "database-wal"] : ["database.zst"],
+          journalMode === "wal"
+            ? ["database", "database-wal"]
+            : [canClone ? "database" : "database.zst"],
         );
       }
       const restored = new NodeSqlite.DatabaseSync(databasePath);

@@ -1075,7 +1075,7 @@ export function PreviewView({
             : undefined
         }
         leadingActions={
-          activeProfileId !== browserDefaults.profileId ? (
+          activeProfileName !== undefined && activeProfileId !== browserDefaults.profileId ? (
             <SharedTooltipTrigger
               render={<Badge variant="outline" className="max-w-28 shrink-0" />}
               label={activeProfileName}
