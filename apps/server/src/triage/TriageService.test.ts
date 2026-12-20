@@ -17,15 +17,18 @@ import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as TriageService from "./TriageService.ts";
 import { pickSourceRef } from "./TriageService.ts";
 
-const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/main";
+const RTVISION = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/rtvision";
 
 it("clones the server's release tag, peeling annotated tags to their commit", () => {
-  assert.deepEqual(pickSourceRef(`${MAIN}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
+  assert.deepEqual(pickSourceRef(`${RTVISION}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
     ref: "v0.1.1",
     commit: "7027b1f",
   });
   assert.deepEqual(
-    pickSourceRef(`${MAIN}\n1111111\trefs/tags/v0.1.1\n2222222\trefs/tags/v0.1.1^{}\n`, "0.1.1"),
+    pickSourceRef(
+      `${RTVISION}\n1111111\trefs/tags/v0.1.1\n2222222\trefs/tags/v0.1.1^{}\n`,
+      "0.1.1",
+    ),
     { ref: "v0.1.1", commit: "2222222" },
   );
 });
@@ -173,12 +176,12 @@ it.effect("keeps a clone a later session reused while the prune was checking it"
     const [first, second] = ["1111111", "2222222"];
     yield* fs.makeDirectory(`${source}/${first}/.git`, { recursive: true });
     yield* fs.makeDirectory(`${source}/${second}/.git`, { recursive: true });
-    const mains = [first, second];
+    const branchHeads = [first, second];
     const checking = yield* Deferred.make<void>();
     const reused = yield* Deferred.make<void>();
     const { triage } = yield* makeTriage((command, input) =>
       command === "ls-remote"
-        ? Effect.succeed(`${mains.shift()}\trefs/heads/main\n`)
+        ? Effect.succeed(`${branchHeads.shift()}\trefs/heads/rtvision\n`)
         : command === "status"
           ? Deferred.succeed(checking, undefined).pipe(
               Effect.andThen(Deferred.await(reused)),
