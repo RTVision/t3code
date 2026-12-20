@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import {
   AuthOrchestrationOperateScope,
@@ -5,19 +6,17 @@ import {
   EditorId,
   type EditorChoice,
   type EnvironmentId,
-  type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { memo, use, useRef } from "react";
 import { BackgroundThreadContext } from "./backgroundThread";
-import { shortcutLabelForCommand } from "../../keybindings";
 import type { FileManagerAction } from "./OpenInPicker.logic";
 import { OPEN_FAVORITE_EDITOR_ATTRIBUTE } from "./OpenInPickerShortcut";
 import { useEditorDispatch } from "../../editorPreferences";
 import { editorLabelForPlatform } from "../../editorLabels";
 import type { MessageResolver } from "../../i18n/messages";
 import { useRemoteOpenHint } from "../../remoteOpen";
-import { useEnvironment } from "../../state/environments";
+import { environmentCatalog } from "../../connection/catalog";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 import { Group, GroupSeparator } from "../ui/group";
 import {
@@ -72,7 +71,7 @@ function getOpenInIconClass(kind: OpenInOption["kind"]) {
 }
 export const OpenInPicker = memo(function OpenInPicker({
   environmentId,
-  keybindings,
+  openFavoriteEditorShortcutLabel,
   availableEditors,
   openInCwd,
   workspacePath,
@@ -84,7 +83,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   fileManagerAction = "open",
 }: {
   environmentId: EnvironmentId;
-  keybindings: ResolvedKeybindingsConfig;
+  openFavoriteEditorShortcutLabel: string | null;
   availableEditors: ReadonlyArray<EditorId>;
   openInCwd: string | null;
   workspacePath?: string;
@@ -113,7 +112,10 @@ export const OpenInPicker = memo(function OpenInPicker({
   const isEditorMenuDenied = !canOpenGui && !canOperateTerminal;
   const [menuOpen, setMenuOpen] = useComposerMenuState(isEditorMenuDenied);
   const [remoteHintSeen, markRemoteHintSeen] = useRemoteOpenHint();
-  const environmentLabel = useEnvironment(environmentId)?.label ?? null;
+  const environmentLabel = useAtomValue(
+    environmentCatalog.catalogValueAtom,
+    (catalog) => catalog.entries.get(environmentId)?.target.label ?? null,
+  );
   const preferredEditor = dispatch.choice;
   const terminal = dispatch.terminal.capability;
   const terminalVisible =
@@ -153,10 +155,6 @@ export const OpenInPicker = memo(function OpenInPicker({
     if (remote.mode === "remote-links") markRemoteHintSeen();
     return true;
   };
-  const openFavoriteEditorShortcutLabel = shortcutLabelForCommand(
-    keybindings,
-    "editor.openFavorite",
-  );
 
   const backgroundThread = use(BackgroundThreadContext);
   const toolbarLabel = isPanel

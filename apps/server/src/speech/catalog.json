@@ -1,6 +1,6 @@
 {
   "source": "@handy-computer/models",
-  "sourceVersion": "0.2.3",
+  "sourceVersion": "0.5.0",
   "engineVersion": "0.4.1",
   "models": [
     {
@@ -11,7 +11,7 @@
       "filename": "parakeet-unified-en-0.6b-Q8_0.gguf",
       "size": 731357568,
       "sha256": "4b50b6dd862bf6e346929aaf4f5eaacec003bfa3f56462d6c874b41ef2f38795",
-      "license": "cc-by-4.0",
+      "license": "other",
       "languages": ["en"],
       "benchmark": {
         "accuracy": { "en": { "grade": "A-", "errorPercent": 3.99 } },
@@ -693,37 +693,37 @@
       ],
       "benchmark": {
         "accuracy": {
-          "zh": { "grade": "B-", "errorPercent": 8.64 },
-          "en": { "grade": "A-", "errorPercent": 4.9 },
-          "yue": { "grade": "C", "errorPercent": 12.72 },
-          "ja": { "grade": "A+", "errorPercent": 2.32 },
-          "ko": { "grade": "B+", "errorPercent": 5.2 },
-          "vi": { "grade": "B-", "errorPercent": 8.32 },
-          "id": { "grade": "B", "errorPercent": 7.52 },
-          "th": { "grade": "B-", "errorPercent": 7.99 },
-          "ms": { "grade": "B-", "errorPercent": 9.92 },
-          "tl": { "grade": "C", "errorPercent": 15.62 },
-          "ar": { "grade": "D", "errorPercent": 25.79 },
-          "hi": { "grade": "F", "errorPercent": 43.96 },
-          "bg": { "grade": "F", "errorPercent": 84.98 },
-          "hr": { "grade": "F", "errorPercent": 61.07 },
-          "cs": { "grade": "F", "errorPercent": 53.56 },
-          "da": { "grade": "F", "errorPercent": 69.93 },
-          "nl": { "grade": "F", "errorPercent": 42.97 },
-          "et": { "grade": "F", "errorPercent": 64.22 },
-          "fi": { "grade": "F", "errorPercent": 68.16 },
-          "el": { "grade": "F", "errorPercent": 103.55 },
-          "hu": { "grade": "F", "errorPercent": 113.21 },
-          "ga": { "grade": "F", "errorPercent": 100.08 },
-          "lv": { "grade": "F", "errorPercent": 56.71 },
-          "lt": { "grade": "F", "errorPercent": 78.42 },
-          "mt": { "grade": "F", "errorPercent": 91.71 },
-          "pl": { "grade": "F", "errorPercent": 59.34 },
-          "pt": { "grade": "D", "errorPercent": 28.24 },
-          "ro": { "grade": "F", "errorPercent": 74.39 },
-          "sk": { "grade": "F", "errorPercent": 64.01 },
-          "sl": { "grade": "F", "errorPercent": 75.22 },
-          "sv": { "grade": "F", "errorPercent": 75.36 }
+          "zh": { "grade": "B", "errorPercent": 7.33 },
+          "en": { "grade": "B+", "errorPercent": 5.02 },
+          "yue": { "grade": "B-", "errorPercent": 8.39 },
+          "ja": { "grade": "A+", "errorPercent": 2.1 },
+          "ko": { "grade": "B+", "errorPercent": 5.41 },
+          "vi": { "grade": "B-", "errorPercent": 8.22 },
+          "id": { "grade": "B", "errorPercent": 7.32 },
+          "th": { "grade": "B", "errorPercent": 7.28 },
+          "ms": { "grade": "B-", "errorPercent": 9.11 },
+          "tl": { "grade": "C", "errorPercent": 14.29 },
+          "ar": { "grade": "D", "errorPercent": 25.88 },
+          "hi": { "grade": "D", "errorPercent": 23.07 },
+          "bg": { "grade": "F", "errorPercent": 55.78 },
+          "hr": { "grade": "F", "errorPercent": 67.52 },
+          "cs": { "grade": "F", "errorPercent": 48.7 },
+          "da": { "grade": "F", "errorPercent": 55.94 },
+          "nl": { "grade": "F", "errorPercent": 42.36 },
+          "et": { "grade": "F", "errorPercent": 61.09 },
+          "fi": { "grade": "F", "errorPercent": 65.77 },
+          "el": { "grade": "F", "errorPercent": 100.43 },
+          "hu": { "grade": "F", "errorPercent": 110.75 },
+          "ga": { "grade": "F", "errorPercent": 95.78 },
+          "lv": { "grade": "F", "errorPercent": 52.14 },
+          "lt": { "grade": "F", "errorPercent": 75.25 },
+          "mt": { "grade": "F", "errorPercent": 89.25 },
+          "pl": { "grade": "F", "errorPercent": 52.34 },
+          "pt": { "grade": "D", "errorPercent": 22.23 },
+          "ro": { "grade": "F", "errorPercent": 67.83 },
+          "sk": { "grade": "F", "errorPercent": 60.13 },
+          "sl": { "grade": "F", "errorPercent": 72.73 },
+          "sv": { "grade": "F", "errorPercent": 71.6 }
         },
         "secondsPer30s": { "cpu": 5.484460694698355, "accelerated": 3.3955857385398978 }
       },
@@ -879,7 +879,7 @@
       "languages": ["ru"],
       "benchmark": {
         "accuracy": { "ru": { "grade": "B+", "errorPercent": 5.53 } },
-        "secondsPer30s": { "cpu": 2.618943692710607, "accelerated": 0.8480565371024735 }
+        "secondsPer30s": { "cpu": 1.6460905349794237, "accelerated": 0.8846947803007963 }
       },
       "recommended": false,
       "supportsStreaming": false,
@@ -898,7 +898,7 @@
       "languages": ["ru"],
       "benchmark": {
         "accuracy": { "ru": { "grade": "B+", "errorPercent": 5.35 } },
-        "secondsPer30s": { "cpu": 3.8095238095238093, "accelerated": 1.9973368841544608 }
+        "secondsPer30s": { "cpu": 2.810304449648712, "accelerated": 2.0366598778004072 }
       },
       "recommended": false,
       "supportsStreaming": false,
@@ -1345,13 +1345,13 @@
     },
     {
       "id": "handy-computer/whisper-large-v3-turbo-gguf",
-      "revision": "5eaf945c7978e564bae5b28a5b1639dd93c2bfb1",
+      "revision": "18ada752005f5fddef499256f9a458d0b37a203a",
       "name": "Whisper Large v3 Turbo",
       "description": "Accurate in many languages. Slow without a GPU",
       "filename": "whisper-large-v3-turbo-Q8_0.gguf",
-      "size": 886381760,
-      "sha256": "b2e30cc286bc9f3aba4db9099fc7403543497c05ce7100d0d83091ddfd25a183",
-      "license": "apache-2.0",
+      "size": 886381728,
+      "sha256": "257aa7ec9121c22c167d5e2c49e3e76b4ba0e6e27ebc13074eba0a80f8190220",
+      "license": "mit",
       "languages": [
         "af",
         "am",
@@ -1809,7 +1809,7 @@
       "languages": ["ru"],
       "benchmark": {
         "accuracy": { "ru": { "grade": "B-", "errorPercent": 8.42 } },
-        "secondsPer30s": { "cpu": 2.5369978858350954, "accelerated": 0.7543374402816192 }
+        "secondsPer30s": { "cpu": 1.5294417537598777, "accelerated": 0.8002133902373966 }
       },
       "recommended": false,
       "supportsStreaming": false,
@@ -1828,7 +1828,7 @@
       "languages": ["ru"],
       "benchmark": {
         "accuracy": { "ru": { "grade": "B-", "errorPercent": 8.07 } },
-        "secondsPer30s": { "cpu": 2.9013539651837523, "accelerated": 1.1219147344801796 }
+        "secondsPer30s": { "cpu": 1.9193857965451055, "accelerated": 1.1716461628588166 }
       },
       "recommended": false,
       "supportsStreaming": false,

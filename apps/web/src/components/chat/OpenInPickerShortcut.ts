@@ -15,7 +15,7 @@ import { toastManager } from "../ui/toast";
 import { editorLabelForPlatform } from "../../editorLabels";
 import { announce } from "../../lib/announce";
 import { isOpenFavoriteEditorShortcut } from "../../keybindings";
-import { eventDocument, useOwnerWindow } from "../../lib/ownerWindow";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import { registerCommands } from "../../shortcuts/dispatcher";
 
 /** Marks an OpenInPicker's primary button as the target of `editor.openFavorite`. */
@@ -26,13 +26,13 @@ export const OPEN_FAVORITE_EDITOR_ATTRIBUTE = "data-open-favorite-editor";
  * exactly what the button on screen would. A missing or disabled button leaves the chord to the
  * bubble-phase fallback below. Capture phase, so a focused terminal does not swallow the chord.
  */
-export function registerOpenFavoriteEditorCommand(): () => void {
+export function registerOpenFavoriteEditorCommand(view: Window = window): () => void {
   return registerCommands(
     {
       "editor.openFavorite": (event) => {
         if (event.repeat) return false;
         const button = [
-          ...eventDocument(event).querySelectorAll<HTMLButtonElement>(
+          ...view.document.querySelectorAll<HTMLButtonElement>(
             `[${OPEN_FAVORITE_EDITOR_ATTRIBUTE}]`,
           ),
         ].at(-1);
@@ -41,7 +41,7 @@ export function registerOpenFavoriteEditorCommand(): () => void {
         button.click();
       },
     },
-    { capture: true },
+    { view, capture: true },
   );
 }
 
