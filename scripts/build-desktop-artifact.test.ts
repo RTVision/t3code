@@ -654,7 +654,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         assert.deepStrictEqual(secondAsar, firstAsar);
         const cacheDir = path.join(fixture.packagedAppDir, "resources/server-compile-cache");
         yield* fs.makeDirectory(cacheDir);
-        for (let count = result.fileCount; count < 331; count++) {
+        for (let count = result.fileCount; count < 334; count++) {
           yield* fs.writeFileString(path.join(cacheDir, String(count)), "bytecode");
         }
         const cachedInput = {
@@ -664,12 +664,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
           appVersion: WINDOWS_PAYLOAD_FIXTURE_VERSION,
         } as const;
         const cachedPayload = yield* validateWindowsPackagedPayload(cachedInput);
-        assert.equal(cachedPayload.fileCount, 331);
+        assert.equal(cachedPayload.fileCount, 334);
         yield* fs.writeFileString(path.join(fixture.packagedAppDir, "extra.txt"), "extra");
         const overflow = yield* validateWindowsPackagedPayload(cachedInput).pipe(Effect.flip);
         assert.instanceOf(overflow, WindowsPackagedPayloadValidationError);
         assert.equal(overflow.reason, "file-limit-exceeded");
-        assert.equal(overflow.fileCount, 332);
+        assert.equal(overflow.fileCount, 335);
       }),
     ).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
