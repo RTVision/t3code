@@ -181,7 +181,9 @@ export const probeCloudMetadata = (host = CLOUD_METADATA_ADDRESS, port = 80) =>
   });
 
 /** @public */
-export const make = Effect.fnUntraced(function* (cloudProbe = probeCloudMetadata()) {
+export const make = Effect.fnUntraced(function* (
+  cloudProbe: Effect.Effect<boolean> = probeCloudMetadata(),
+) {
   const config = yield* ServerConfig.ServerConfig;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const httpClient = yield* HttpClient.HttpClient;
