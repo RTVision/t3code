@@ -133,7 +133,10 @@ export default mergeConfig(
             }),
           },
           buildEnd() {
-            if (!packBootstrap && bundledOfficeEngines.size !== 3)
+            const helper = ["src/service-launcher.ts", "src/nodePtyInstall.ts"].some(
+              (entry) => this.getModuleInfo(NodePath.join(import.meta.dirname, entry))?.isEntry,
+            );
+            if (!packBootstrap && !helper && bundledOfficeEngines.size !== 3)
               this.error("BetterOffice changed how it locates its engines.");
           },
         },
