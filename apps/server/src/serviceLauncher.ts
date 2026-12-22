@@ -979,6 +979,7 @@ async function backupDatabaseOnce(
   admittedOnCompressedBudget: boolean,
   signal: AbortSignal,
 ): Promise<void> {
+  signal.throwIfAborted();
   if ((await existingDatabaseBackup(baseDir, pending.id)) !== undefined) return;
 
   const plainDir = databaseBackupDir(baseDir, pending.id);
