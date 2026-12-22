@@ -466,6 +466,7 @@ it("opens a remote environment's localhost link in the system browser through a 
 
 it("opens an IPv6 loopback link in the system browser through a forward", async () => {
   using _setup = setup();
+  state.terminalAllowed = true;
   await using screen = await renderMarkdown("[Preview](http://[::1]:5173/docs?x=1#top)");
   expect(screen.anchor().getAttribute("href")).toBe("http://[::1]:5173/docs?x=1#top");
   const stopNavigation = (event: Event) => event.preventDefault();
