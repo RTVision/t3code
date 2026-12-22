@@ -10,6 +10,7 @@ import * as Schema from "effect/Schema";
 
 import { missingDatabaseError } from "./databaseMigrationHead.ts";
 import { checkDatabaseFile } from "./Migrations.ts";
+import { rawAsset } from "../rawAsset.ts";
 import {
   decodeServiceLauncherContext,
   parseServiceState,
@@ -78,19 +79,7 @@ const isProcessAlive = (pid: number): boolean => {
 // V1 files predate auto_vacuum, and a page backup would keep that. VACUUM INTO compacts the copy and
 // enables incremental mode, so the server can return freed pages; the worker keeps it off the event loop.
 // Changing a mode that is already on needs a write, which the read-only source refuses.
-const snapshotWorkerSource = `
-const { workerData } = require("node:worker_threads");
-const { DatabaseSync } = require("node:sqlite");
-const database = new DatabaseSync(workerData.sourcePath, { readOnly: true });
-try {
-  if (database.prepare("PRAGMA auto_vacuum").get().auto_vacuum === 0) {
-    database.exec("PRAGMA auto_vacuum = INCREMENTAL");
-  }
-  database.prepare("VACUUM INTO ?").run(workerData.snapshotPath);
-} finally {
-  database.close();
-}
-`;
+const snapshotWorkerSource = rawAsset("persistence/snapshot.raw.cjs");
 
 // Legacy names have no PID; newer copies stay while their process is alive.
 const removeAbandonedCopies = Effect.fn("removeAbandonedCopies")(function* (directory: string) {

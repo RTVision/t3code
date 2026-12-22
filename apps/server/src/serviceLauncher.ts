@@ -504,6 +504,8 @@ const BACKUP_MIN_HEADROOM_BYTES = GIB;
 const BACKUP_HEADROOM_FRACTION = 0.1;
 // Compressed size is unknown until the server stops; a backup that overruns this fails and rolls back.
 const COMPRESSED_BACKUP_SIZE_FRACTION = 0.25;
+const COPY_CHUNK_BYTES = 4 * 1024 ** 2;
+// A btrfs reflink was measured to add about 110 bytes of metadata per extent of the source file.
 const REFLINK_METADATA_BYTES_PER_EXTENT = 144;
 // The online snapshot and live WAL can each reach the server's 128 MiB gate.
 const ONLINE_BACKUP_WAL_HEADROOM_BYTES = 2 * 128 * 1024 ** 2;
@@ -762,6 +764,24 @@ export async function databaseBackupAdmission(
   };
 }
 
+// fs.copyFile cannot be cancelled. Both files are closed before this rejects, as Windows cannot
+// remove a directory while a file in it is open.
+async function copyInChunks(
+  source: string,
+  destination: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await using input = await NodeFSP.open(source, "r");
+  await using output = await NodeFSP.open(destination, "w");
+  const buffer = Buffer.allocUnsafe(COPY_CHUNK_BYTES);
+  while (true) {
+    signal?.throwIfAborted();
+    const { bytesRead } = await input.read(buffer, 0, buffer.length);
+    if (bytesRead === 0) return;
+    await output.writeFile(buffer.subarray(0, bytesRead));
+  }
+}
+
 // A child-process copy: closing any descriptor this process opens on the database drops the snapshot's POSIX locks.
 async function copyWithoutOpening(
   source: string,
@@ -770,7 +790,7 @@ async function copyWithoutOpening(
   cpFlags: ReadonlyArray<string> = [],
 ): Promise<void> {
   // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
-  if (process.platform === "win32") return NodeFSP.copyFile(source, destination);
+  if (process.platform === "win32") return copyInChunks(source, destination, signal);
   if (!(await runCp([...cpFlags, source, destination], signal))) {
     throw new Error(`cp ${[...cpFlags, source].join(" ")} failed.`);
   }
@@ -959,6 +979,7 @@ async function backupDatabaseOnce(
   admittedOnCompressedBudget: boolean,
   signal: AbortSignal,
 ): Promise<void> {
+  signal.throwIfAborted();
   if ((await existingDatabaseBackup(baseDir, pending.id)) !== undefined) return;
 
   const plainDir = databaseBackupDir(baseDir, pending.id);
