@@ -3,14 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./registry": {
-      "types": "./src/registry.ts",
-      "import": "./src/registry.ts"
-    },
-    "./gitea": {
-      "types": "./src/gitea.ts",
-      "import": "./src/gitea.ts"
-    }
+    "./registry": "./src/registry.ts",
+    "./gitea": "./src/gitea.ts"
   },
   "dependencies": {
     "@t3tools/contracts": "workspace:*",

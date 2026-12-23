@@ -213,6 +213,8 @@ export const PullRequestComment = Schema.Struct({
   url: Schema.NullOr(Schema.String),
   path: Schema.NullOr(Schema.String),
   reviewState: Schema.NullOr(Schema.String),
+  /** Whether this approval is confirmed as current. Unconfirmed notes are history only. */
+  approvalConfirmed: Schema.optional(Schema.Boolean),
   /** The host's assessment of whether this review covers an older version of the change. */
   reviewStale: Schema.optional(Schema.Boolean),
   /** Absent from a host with no reactions at all, which is a different thing from none on this. */
@@ -973,6 +975,8 @@ export const PullRequestChecks = Schema.Struct({
 export type PullRequestChecks = typeof PullRequestChecks.Type;
 
 export const PullRequestActivity = Schema.Struct({
+  /** Current approvers when the host confirms them independently of incomplete review history. */
+  currentApprovers: Schema.optional(Schema.Array(PullRequestActor)),
   author: Schema.optional(Schema.NullOr(PullRequestActor)),
   reviewers: Schema.optional(Schema.Array(PullRequestActor)),
   comments: Schema.Array(PullRequestComment),
