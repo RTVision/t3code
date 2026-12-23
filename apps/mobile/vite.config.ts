@@ -75,7 +75,8 @@ export default defineConfig({
   run: {
     tasks: {
       test: {
-        command: "vp test run --project unit --project react",
+        command:
+          "vp test run --project unit --project react && T3_MOBILE_TEST_PLATFORM=android vp test run --project react src/components/ui/FilePreviewSession.test.tsx",
         cache: {
           // Vitest reads and rewrites these caches while running otherwise unchanged tests.
           input: [{ auto: true }, "!**/node_modules/.vite/**", "!**/node_modules/.vitest-cache/**"],
