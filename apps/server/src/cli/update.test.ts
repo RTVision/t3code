@@ -1,6 +1,7 @@
 import * as NetService from "@t3tools/shared/Net";
 import * as Console from "effect/Console";
 import { Command } from "effect/cli";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, expect, it } from "@effect/vitest";
 import type { ManagedUpdatesPolicy } from "@t3tools/contracts";
@@ -686,6 +687,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 update servic
           "--base-dir",
           baseDir,
         ]).pipe(
+          Effect.provide(NodeCrypto.layer),
           Effect.provideService(HostProcess.Platform, "linux"),
           Effect.provideService(HostProcess.IsExecutable, false),
           Effect.provideService(HostProcess.Environment, {}),

@@ -7,7 +7,7 @@ import {
   type EditorChoice,
   type EnvironmentId,
 } from "@t3tools/contracts";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { memo, use, useRef } from "react";
 import { BackgroundThreadContext } from "./backgroundThread";
 import type { FileManagerAction } from "./OpenInPicker.logic";
@@ -19,17 +19,7 @@ import { useRemoteOpenHint } from "../../remoteOpen";
 import { environmentCatalog } from "../../connection/catalog";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 import { Group, GroupSeparator } from "../ui/group";
-import {
-  Menu,
-  MenuItem,
-  MenuItemLabel,
-  MenuPopup,
-  MenuShortcut,
-  MenuSub,
-  MenuSubTrigger,
-  MenuSubPopup,
-  MenuTrigger,
-} from "../ui/menu";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuShortcut, MenuTrigger } from "../ui/menu";
 import { NeovimIcon } from "../Icons";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { type EditorIconOption, editorIconOptions } from "../editorIcons";
@@ -76,7 +66,6 @@ export const OpenInPicker = memo(function OpenInPicker({
   openInCwd,
   workspacePath,
   openInCwdIsFile,
-  presentation = "toolbar",
   compact = false,
   enableShortcut = true,
   displayMode = "toolbar",
@@ -88,7 +77,6 @@ export const OpenInPicker = memo(function OpenInPicker({
   openInCwd: string | null;
   workspacePath?: string;
   openInCwdIsFile?: boolean;
-  presentation?: "toolbar" | "menu";
   compact?: boolean;
   enableShortcut?: boolean;
   displayMode?: "toolbar" | "panel";
@@ -125,7 +113,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   const options = resolveOpenInOptions(navigator.platform, dispatch.effectiveEditors, messages);
   const primaryOption = options.find(({ value }) => value === preferredEditor?.editor) ?? null;
   const canOpenEditor = preferredEditor?.kind === "terminal" ? canOperateTerminal : canOpenGui;
-  const density = presentation === "menu" ? "touch" : "default";
+
   const isEditorUnavailable = (editor: EditorChoice["editor"]) =>
     editor === "file-manager" && fileManagerAction === "unavailable";
   const openInEditor = async (editor: EditorChoice | null, explicit = false): Promise<boolean> => {
@@ -176,7 +164,6 @@ export const OpenInPicker = memo(function OpenInPicker({
     <>
       {terminalVisible && (
         <MenuItem
-          density={density}
           disabled={!openInCwd || !canOperateTerminal}
           onClick={() => openInEditor({ kind: "terminal", editor: "neovim" }, true)}
         >
@@ -190,45 +177,29 @@ export const OpenInPicker = memo(function OpenInPicker({
         </MenuItem>
       )}
       {terminalVisible && terminal.state !== "available" && (
-        <MenuItem density={density} disabled className="max-w-80 whitespace-normal">
+        <MenuItem disabled className="max-w-80 whitespace-normal">
           {terminal.message}
         </MenuItem>
       )}
       {terminalVisible && (
-        <MenuItem
-          density={density}
-          disabled={!canOperateTerminal}
-          onClick={() => void dispatch.terminal.rescan()}
-        >
+        <MenuItem disabled={!canOperateTerminal} onClick={() => void dispatch.terminal.rescan()}>
           <T>Rescan Neovim</T>
         </MenuItem>
       )}
       {unavailableReason !== null ? (
-        <MenuItem density={density} disabled>
-          {unavailableReason}
-        </MenuItem>
+        <MenuItem disabled>{unavailableReason}</MenuItem>
       ) : (
         <>
           {options.length === 0 && (
-            <MenuItem density={density} disabled>
+            <MenuItem disabled>
               <T>No installed editors found</T>
             </MenuItem>
           )}
           {options.map(({ label, Icon, value, kind }) => (
             <MenuItem
-              density={density}
-              disabled={
-                !openInCwd || !canOpenGui || (presentation === "menu" && isEditorUnavailable(value))
-              }
+              disabled={!openInCwd || !canOpenGui}
               key={value}
-              onClick={() => {
-                const choice = { kind: "gui", editor: value } as const;
-                if (presentation === "menu") {
-                  void openInEditor(choice, true);
-                } else {
-                  dispatch.select(choice);
-                }
-              }}
+              onClick={() => dispatch.select({ kind: "gui", editor: value })}
             >
               <Icon aria-hidden="true" className={getOpenInIconClass(kind)} />
               <MenuItemLabel>{label}</MenuItemLabel>
@@ -238,7 +209,7 @@ export const OpenInPicker = memo(function OpenInPicker({
             </MenuItem>
           ))}
           {remote.mode === "remote-links" && !remoteHintSeen && (
-            <MenuItem density={density} disabled>
+            <MenuItem disabled>
               {environmentLabel !== null
                 ? gt`Opens over SSH. Needs your key on ${{ environment: environmentLabel }}`
                 : gt`Opens over SSH. Needs your key on this machine`}
@@ -246,7 +217,7 @@ export const OpenInPicker = memo(function OpenInPicker({
           )}
         </>
       )}
-      <MenuItem density={density} render={<Link to="/settings/editors" />}>
+      <MenuItem render={<Link to="/settings/editors" />}>
         <T>Editor settings…</T>
       </MenuItem>
     </>
@@ -257,48 +228,6 @@ export const OpenInPicker = memo(function OpenInPicker({
     !canOpenEditor ||
     isEditorUnavailable(preferredEditor.editor) ||
     (preferredEditor.kind === "gui" && remote.mode === "remote-unavailable");
-  const primaryLabel =
-    preferredEditor?.kind === "terminal" ? "Neovim (Terminal)" : primaryOption?.label;
-  if (presentation === "menu") {
-    return (
-      <>
-        {primaryLabel && (
-          <MenuItem
-            density={density}
-            disabled={primaryDisabled}
-            onClick={() => openInEditor(preferredEditor)}
-          >
-            {preferredEditor?.kind === "terminal" ? (
-              <NeovimIcon className="size-4" />
-            ) : (
-              primaryOption && (
-                <primaryOption.Icon
-                  className={cn("size-4", getOpenInIconClass(primaryOption.kind))}
-                />
-              )
-            )}
-            <MenuItemLabel>
-              <T>
-                Open in <Var>{primaryLabel}</Var>
-              </T>
-            </MenuItemLabel>
-            {openFavoriteEditorShortcutLabel && (
-              <MenuShortcut>{openFavoriteEditorShortcutLabel}</MenuShortcut>
-            )}
-          </MenuItem>
-        )}
-        <MenuSub>
-          <MenuSubTrigger density="touch" disabled={isEditorMenuDenied}>
-            <SquareArrowOutUpRightIcon className="size-4" />
-            <MenuItemLabel>
-              <T>Open in…</T>
-            </MenuItemLabel>
-          </MenuSubTrigger>
-          <MenuSubPopup>{editorItems}</MenuSubPopup>
-        </MenuSub>
-      </>
-    );
-  }
   const primaryControlLabel = compact ? gt`Open file in preferred editor` : toolbarLabel;
   const chooseEditorLabel = gt`Choose editor`;
   const primaryControl = (

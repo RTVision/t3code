@@ -168,7 +168,11 @@ export function decodeGitLabMergeRequestListJson(
   raw: string,
   repository?: string,
 ): Result.Result<
-  ReadonlyArray<NormalizedGitLabMergeRequestRecord>,
+  {
+    readonly records: ReadonlyArray<NormalizedGitLabMergeRequestRecord>;
+    /** Count before decoding to avoid ending pagination on skipped rows. */
+    readonly rawCount: number;
+  },
   Cause.Cause<Schema.SchemaError>
 > {
   const result = decodeGitLabMergeRequestList(raw);
@@ -181,7 +185,7 @@ export function decodeGitLabMergeRequestListJson(
       }
       mergeRequests.push(normalizeGitLabMergeRequestRecord(decodedEntry.value, repository));
     }
-    return Result.succeed(mergeRequests);
+    return Result.succeed({ records: mergeRequests, rawCount: result.success.length });
   }
   return Result.fail(result.failure);
 }

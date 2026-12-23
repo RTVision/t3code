@@ -39,7 +39,8 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@effect/atom-react")>()),
   useAtomValue: () => [],
 }));
-vi.mock("~/state/server", () => ({
+vi.mock("~/state/server", async (original) => ({
+  ...(await original<typeof import("~/state/server")>()),
   primaryServerKeybindingsAtom: {},
   serverEnvironment: { hiddenThreadTagsAtom: () => Atom.make([]) },
 }));

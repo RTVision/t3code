@@ -19,14 +19,17 @@ import * as McpInvocationContext from "../../McpInvocationContext.ts";
 const Html = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(512_000));
 
 const HtmlPath = Schema.String.annotate({
-  description: "Absolute path to a full HTML document, not a fragment.",
+  description: "Absolute path to a complete HTML page.",
 });
 
-const PAGE_RULES =
-  "Self-contained: inline <style> and <script>. Local images as absolute paths are inlined. Remote URLs load as-is.";
+const PAGE_RULES = [
+  "Inline CSS/JS. Remote URLs work. Full-access threads inline local images by absolute path.",
+  "No relative paths. Embed fonts and other files as data: URIs.",
+  "Use content height. No vh/vb/vmax or s/d/l variants. height:100% on html/body loops.",
+].join(" ");
 
 export const HtmlPreviewTool = Tool.make("html_preview", {
-  description: `Check HTML before html_render. Returns PNG, contentHeight, and console output. ${PAGE_RULES} Theme and layout rules are in html_render.`,
+  description: `Check PNG, contentHeight and console, then call html_render. ${PAGE_RULES} Theme/layout in html_render.`,
   parameters: Schema.Struct({
     path: Schema.optional(HtmlPath),
     html: Schema.optional(Html),
@@ -75,7 +78,7 @@ export const HtmlPreviewTool = Tool.make("html_preview", {
 
 // This affects only the caller's thread, not its workspace, so read-only sandboxes and plan mode may use it.
 const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
-  description: `Show a finished HTML page (chart, diagram, mockup) inline in this thread, above your final reply. Do not announce or restate the page. Frame fits height to ${HTML_RENDER_MAX_FIT_HEIGHT}px. On mobile, content past the given height scrolls. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE}`,
+  description: `Show HTML (chart, diagram, mockup) inline above your final reply. Do not announce or repeat it. Auto-fits to ${HTML_RENDER_MAX_FIT_HEIGHT}px. Mobile scrolls past the given height. ${HTML_RENDER_LAYOUT_GUIDE} ${HTML_RENDER_THEME_GUIDE}`,
   parameters: Schema.Struct({
     path: Schema.optional(HtmlPath),
     html: Schema.optional(Html),
@@ -84,7 +87,7 @@ const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
       Schema.isMaxLength(HTML_RENDER_MAX_TITLE_LENGTH),
     ),
     height: Schema.Int.annotate({
-      description: `Frame height in CSS pixels, ${HTML_RENDER_MIN_HEIGHT} to ${HTML_RENDER_MAX_HEIGHT}. Use the contentHeight from html_preview.`,
+      description: `Frame height in CSS pixels, ${HTML_RENDER_MIN_HEIGHT} to ${HTML_RENDER_MAX_HEIGHT}. Use html_preview contentHeight.`,
     }),
   }),
   success: Schema.Struct({
