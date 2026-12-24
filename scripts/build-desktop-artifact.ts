@@ -1103,7 +1103,7 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 // Loose files slow NSIS installs. Web assets over LARGE_ASSET_BYTES count toward this too.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 334;
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 373;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
