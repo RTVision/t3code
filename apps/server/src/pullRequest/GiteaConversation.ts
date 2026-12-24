@@ -1,5 +1,8 @@
 import * as Schema from "effect/Schema";
-import type { PullRequestReaction, PullRequestReactionContent } from "@t3tools/contracts";
+import type {
+  PullRequestReaction,
+  PullRequestReactionContent,
+} from "@t3tools/contracts/pullRequest";
 
 const RawReactionUser = Schema.Struct({
   login: Schema.optional(Schema.String),

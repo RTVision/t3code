@@ -1,10 +1,10 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import { PositiveInt } from "@t3tools/contracts/baseSchemas";
 import {
-  PositiveInt,
   type PullRequestInvolvement,
   type PullRequestListState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 /**
  * The repository issue search returns issue summaries. Pull request branches and the full state

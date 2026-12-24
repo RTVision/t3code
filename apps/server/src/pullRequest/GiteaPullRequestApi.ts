@@ -1,4 +1,4 @@
-import type { PullRequestViewedFiles } from "@t3tools/contracts";
+import type { PullRequestViewedFiles } from "@t3tools/contracts/pullRequest";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -9,7 +9,7 @@ import * as Schema from "effect/Schema";
 import {
   PullRequestChecksState as PullRequestChecksStateSchema,
   PullRequestReviewDecision as PullRequestReviewDecisionSchema,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import type {
   PullRequestAction,
   PullRequestActor,
@@ -32,7 +32,7 @@ import type {
   PullRequestReviewVerdict,
   PullRequestReviewerCandidateList,
   PullRequestUpdateMethod,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 import * as GiteaCli from "../sourceControl/GiteaCli.ts";
 import { makeActionsCi, resolveCheckUrl } from "@t3tools/source-control-core/server/ActionsCi";

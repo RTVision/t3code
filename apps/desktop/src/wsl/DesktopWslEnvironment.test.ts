@@ -7,7 +7,8 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { afterAll, expect } from "vite-plus/test";
 import * as NodeChildProcess from "node:child_process";
 import * as Deferred from "effect/Deferred";
@@ -296,7 +297,7 @@ describe("WSL command deadlines", () => {
       expect(yield* Deferred.isDone(released)).toBe(false);
 
       yield* TestClock.adjust(Duration.seconds(1));
-      expect(yield* Fiber.join(fiber)).toEqual(Option.none());
+      expect((yield* Fiber.join(fiber).pipe(Effect.flip))._tag).toBe("TimeoutError");
       expect(yield* Deferred.isDone(released)).toBe(true);
     }),
   );

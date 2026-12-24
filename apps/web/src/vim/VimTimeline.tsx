@@ -1,7 +1,7 @@
 import { select, useGT, T } from "gt-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { LegendListRef } from "@legendapp/list/react";
-import type { RunId } from "@t3tools/contracts";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
 import type { TimelineEntry } from "../session-logic";
 import type { MessagesTimelineRow } from "../components/chat/MessagesTimeline.logic";
 import type { CitationHistoryPage } from "../components/chat/useAssistantCitationTarget";

@@ -4,7 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { type SourceControlProviderAuth, TrimmedNonEmptyString } from "@t3tools/contracts";
+import { type SourceControlProviderAuth } from "@t3tools/contracts/sourceControl";
+import { TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import * as ForgejoCli from "@t3tools/source-control-forgejo/server/ForgejoCli";
 import { providerAuth } from "@t3tools/source-control-core/server/discovery";
 

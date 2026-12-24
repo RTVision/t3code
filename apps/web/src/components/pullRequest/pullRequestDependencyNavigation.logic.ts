@@ -1,4 +1,7 @@
-import type { PullRequestDependencyContext, PullRequestState } from "@t3tools/contracts";
+import type {
+  PullRequestDependencyContext,
+  PullRequestState,
+} from "@t3tools/contracts/pullRequest";
 
 export interface DependencyChip {
   readonly number: number;

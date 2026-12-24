@@ -54,11 +54,17 @@ vi.mock("react/compiler-runtime", async () => ({
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
-  useSearch: () => undefined,
+  useSearch: () => null,
+  useNavigate: () => vi.fn(),
+  useLocation: () => "",
 }));
 vi.mock("@effect/atom-react", () => ({
   useAtom: () => hooks.useState(null),
   useAtomValue: (atom: unknown) => (atom === state.updateAtom ? { status: "idle" } : []),
+}));
+vi.mock("../../hooks/useSettings", async (original) => ({
+  ...(await original<typeof import("../../hooks/useSettings")>()),
+  useClientSettings: () => "locale",
 }));
 vi.mock("../../hooks/useMediaQuery", () => ({ useMediaQuery: () => false }));
 vi.mock("../clerk/useT3ConnectAuthPrompt", () => ({
@@ -129,7 +135,10 @@ function callComponent(element: ReactElement<Record<string, unknown>>) {
 }
 function renderPanel() {
   hooks.beginRender();
-  return callComponent(callComponent(ConnectionsSettings({ view: "access" })));
+  const page = callComponent(ConnectionsSettings({ view: "access" }));
+  const panel = visitElements(page, (el) => el.props.view === "access");
+  if (!panel) throw new Error("Missing access settings panel");
+  return callComponent(panel);
 }
 function relayControl() {
   const row = visitElements(

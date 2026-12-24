@@ -3,7 +3,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import type { TerminalEditorOpenRequest } from "@t3tools/contracts";
+import type { TerminalEditorOpenRequest } from "@t3tools/contracts/terminalEditor";
 import { TerminalEditorRuntime, type EditorRouteDescriptor } from "./terminalEditorRuntime.ts";
 import { parseNeovimProbe, neovimProbeScript, checkPosixNode } from "./terminalProbe.ts";
 import { run } from "../../scripts/neovim-terminal/transport.mjs";

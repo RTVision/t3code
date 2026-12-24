@@ -13,7 +13,9 @@ import * as Path from "effect/Path";
 import * as NodePath from "node:path";
 import * as TestClock from "effect/testing/TestClock";
 import * as Tracer from "effect/Tracer";
-import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
@@ -325,6 +327,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
     },
     { name: "body stalls on a host that ignores Range", first: "body stalls", honorsRange: false },
     { name: "response headers stall", first: "headers stall", honorsRange: true },
+    { name: "host cannot be reached", first: "transport fails", honorsRange: true },
     {
       name: "whole body arrives and then stalls",
       first: "body stalls",
@@ -408,6 +411,17 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
           }
           Deferred.doneUnsafe(archiveRequested, Effect.void);
           if (first === "headers stall") return Effect.never;
+          if (first === "transport fails") {
+            return Effect.sleep("1 second").pipe(
+              Effect.andThen(
+                Effect.fail(
+                  new HttpClientError.HttpClientError({
+                    reason: new HttpClientError.TransportError({ request }),
+                  }),
+                ),
+              ),
+            );
+          }
           const response = HttpClientResponse.fromWeb(
             request,
             new Response(archiveBytes, { headers: { "content-length": `${total}` } }),
@@ -437,7 +451,9 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       yield* TestClock.adjust(Duration.seconds(3));
       yield* Deferred.await(archiveRequested);
       // The one-minute stall bound, then the first two-second retry backoff.
-      yield* TestClock.adjust(Duration.seconds(first === "body fails" ? 3 : 63));
+      yield* TestClock.adjust(
+        Duration.seconds(first === "body fails" || first === "transport fails" ? 3 : 63),
+      );
       if (shortResume) {
         yield* Deferred.await(shortResumeRequested);
         // Its one-second delay, then the second, four-second backoff.
@@ -447,7 +463,9 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
       assert.deepEqual(checksumRanges, [undefined, undefined]);
       assert.deepEqual(ranges, [
         undefined,
-        first === "headers stall" ? undefined : `bytes=${heldBytes.length}-`,
+        first === "headers stall" || first === "transport fails"
+          ? undefined
+          : `bytes=${heldBytes.length}-`,
         ...(shortResume ? [`bytes=${total - 1}-`] : []),
       ]);
       assert.equal(yield* fs.readFileString(paths.sentinelPath), `${version}\n`);
@@ -462,13 +480,14 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
     }),
   );
 
-  it.effect("fails at once when the release host cannot be reached", () =>
+  it.effect("fails after bounded retries when the release host cannot be reached", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-pinned-offline-" });
       let requests = 0;
-      const error = yield* ensurePinnedRuntimeInstalled({
+      const firstRequest = yield* Deferred.make<void>();
+      const install = yield* ensurePinnedRuntimeInstalled({
         baseDir,
         version,
         fs,
@@ -478,6 +497,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         arch: "x64",
         httpClient: HttpClient.make((request) => {
           requests += 1;
+          Deferred.doneUnsafe(firstRequest, Effect.void);
           return Effect.fail(
             new HttpClientError.HttpClientError({
               reason: new HttpClientError.TransportError({ request }),
@@ -486,9 +506,12 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
         }),
         runner: extractingRunner(fs, path),
         validate: () => Effect.die("must not validate without a download"),
-      }).pipe(Effect.flip);
+      }).pipe(Effect.flip, Effect.forkScoped);
+      yield* Deferred.await(firstRequest);
+      yield* TestClock.adjust(Duration.seconds(15));
+      const error = yield* Fiber.join(install);
       assert.instanceOf(error, PinnedRuntimeInstallError);
-      assert.equal(requests, 1);
+      assert.equal(requests, 4);
     }),
   );
 

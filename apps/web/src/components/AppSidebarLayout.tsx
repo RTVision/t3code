@@ -1,7 +1,7 @@
 import { claimVimPaneFocus } from "../vim/runtime";
 import { useVimSidebar } from "../vim/useVimSidebar";
 import { onAppCommand } from "../vim/commandBus";
-import type { KeybindingCommand as AppKeybindingCommand } from "@t3tools/contracts";
+import type { KeybindingCommand as AppKeybindingCommand } from "@t3tools/contracts/keybindings";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";

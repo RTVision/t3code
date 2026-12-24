@@ -1,4 +1,4 @@
-import type { ProviderUserInputAnswers } from "@t3tools/contracts";
+import type { ProviderUserInputAnswers } from "@t3tools/contracts/providerPolicy";
 
 import { PLAN_QUESTIONS_PROMPT, type OrchestratorFixtureInput } from "../shared.ts";
 

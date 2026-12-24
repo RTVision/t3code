@@ -1,4 +1,4 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as Forgejo from "@t3tools/source-control-forgejo/shared/definition";
 
 const isGiteaHostname = (hostname: string): boolean => {

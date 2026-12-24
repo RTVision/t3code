@@ -1,10 +1,11 @@
-import { type ServerConfig, ServerNpmReleaseError } from "@t3tools/contracts";
+import { type ServerConfig, ServerNpmReleaseError } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { HttpClient, HttpClientResponse } from "effect/http";
-import { Atom } from "effect/reactivity";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as Atom from "effect/reactivity/Atom";
 import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";

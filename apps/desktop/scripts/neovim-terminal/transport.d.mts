@@ -1,4 +1,4 @@
-import type { EditorOpenTarget } from "@t3tools/contracts";
+import type { EditorOpenTarget } from "@t3tools/contracts/terminalEditor";
 export type TerminalRoute =
   | { kind: "native" }
   | { kind: "wsl"; distro: string; user: string; node?: string }

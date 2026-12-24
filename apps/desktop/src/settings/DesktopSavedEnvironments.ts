@@ -1,8 +1,8 @@
 import {
   DesktopSshRunnerSchema,
-  EnvironmentId,
   type PersistedSavedEnvironmentRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

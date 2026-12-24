@@ -1,12 +1,11 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
+import { NonNegativeInt, PositiveInt } from "@t3tools/contracts/baseSchemas";
 import {
-  NonNegativeInt,
-  PositiveInt,
   type PullRequestCheckStatus,
   type PullRequestCiRun,
   type PullRequestCiRunInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 import type { ProviderRepositoryRef, ProviderCiApi } from "./PullRequestProvider.ts";
 

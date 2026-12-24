@@ -1,16 +1,13 @@
 import * as NodeWS from "@effect/platform-node/NodeWS";
-import {
-  WsRpcGroup,
-  WS_METHODS,
-  type ServerConfig,
-  type ServerSelfUpdateResult,
-} from "@t3tools/contracts";
+import { WsRpcGroup, WS_METHODS } from "@t3tools/contracts/rpc";
+import { type ServerConfig, type ServerSelfUpdateResult } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Duration from "effect/Duration";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { RpcClient, RpcSerialization } from "effect/rpc";
+import * as RpcClient from "effect/rpc/RpcClient";
+import * as RpcSerialization from "effect/rpc/RpcSerialization";
 import * as Socket from "effect/socket/Socket";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";

@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { NonNegativeInt, PositiveInt } from "@t3tools/contracts";
+import { NonNegativeInt, PositiveInt } from "@t3tools/contracts/baseSchemas";
 
 import * as GiteaCli from "../sourceControl/GiteaCli.ts";
 import { giteaRepositoryPath, parseGiteaRepository } from "../sourceControl/giteaRepository.ts";

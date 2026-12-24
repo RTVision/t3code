@@ -3,12 +3,10 @@ import {
   AuthOrchestrationOperateScope,
   AuthTerminalOperateScope,
   EnvironmentAuthorizationError,
-  EditorChoice,
-  EditorId,
-  EnvironmentId,
-  buildRemoteOpenUrl,
-  type EditorOpenTarget,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { EditorChoice, type EditorOpenTarget } from "@t3tools/contracts/terminalEditor";
+import { EditorId, buildRemoteOpenUrl } from "@t3tools/contracts/editor";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   editorTargetFromLegacy,
   editorWorkspace,
@@ -20,7 +18,7 @@ import { parseFileUrlHref, splitFilePathPosition } from "@t3tools/shared/fileLin
 import { safeDecodeURIComponent } from "@t3tools/shared/markdownLinks";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg } from "gt-react";
 import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 import { useEditorPreference } from "./editorPreferenceStorage";

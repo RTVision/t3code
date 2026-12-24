@@ -1,5 +1,5 @@
 import { msg, mSource, type M } from "gt-i18n";
-import type { ServerLowDiskSpace } from "@t3tools/contracts";
+import type { ServerLowDiskSpace } from "@t3tools/contracts/server";
 
 const GIGABYTE = 1024 ** 3;
 

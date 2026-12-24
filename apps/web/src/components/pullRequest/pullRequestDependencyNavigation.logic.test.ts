@@ -1,8 +1,11 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as Option from "effect/Option";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { pullRequestStackView } from "./pullRequestStackSnapshot";
-import type { PullRequestDependencyContext, PullRequestStack } from "@t3tools/contracts";
+import type {
+  PullRequestDependencyContext,
+  PullRequestStack,
+} from "@t3tools/contracts/pullRequest";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

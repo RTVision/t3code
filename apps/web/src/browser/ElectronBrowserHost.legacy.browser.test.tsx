@@ -1,4 +1,4 @@
-import type { DesktopPreviewBridge, DesktopPreviewPointerEvent } from "@t3tools/contracts";
+import type { DesktopPreviewBridge, DesktopPreviewPointerEvent } from "@t3tools/contracts/ipc";
 import { stubGlobal } from "../../test/render";
 import { expect, it, vi } from "vite-plus/test";
 
