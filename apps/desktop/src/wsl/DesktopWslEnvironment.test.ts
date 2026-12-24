@@ -297,7 +297,7 @@ describe("WSL command deadlines", () => {
       expect(yield* Deferred.isDone(released)).toBe(false);
 
       yield* TestClock.adjust(Duration.seconds(1));
-      expect(yield* Fiber.join(fiber)).toEqual(Option.none());
+      expect((yield* Fiber.join(fiber).pipe(Effect.flip))._tag).toBe("TimeoutError");
       expect(yield* Deferred.isDone(released)).toBe(true);
     }),
   );

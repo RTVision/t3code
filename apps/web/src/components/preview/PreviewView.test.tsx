@@ -167,6 +167,7 @@ vi.mock("~/previewStateStore", async (importOriginal) => {
 
 vi.mock("~/state/environments", () => ({
   useEnvironment: () => ({ label: "WSL" }),
+  useEnvironmentMachine: () => "server",
   useEnvironmentHttpBaseUrl: () => "http://172.25.85.75:3773",
   usePrimaryEnvironmentId: () => null,
 }));

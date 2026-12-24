@@ -5745,13 +5745,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         });
       }
       const queuedRuns = projection.runs.filter((run) => run.status === "queued");
-      // The newest run is loaded above. Queued runs can sit on top of the one that ran last.
-      const latestStartedRun =
-        projection.runs.at(-1)?.status === "queued"
-          ? (yield* loadProjectionForCommand(command, ["runs"], {
-              latestRunLimit: queuedRuns.length + 1,
-            })).runs.findLast((run) => run.status !== "queued")
-          : projection.runs.at(-1);
+      const newest = projection.runs.at(-1);
+      // All queued and rolled-back runs are already counted, so one more row reaches past them.
+      const latestBackgroundRun =
+        newest?.status === "queued" || newest?.status === "rolled_back"
+          ? latestRunForBackgroundWork(
+              (yield* loadProjectionForCommand(command, ["runs"], {
+                latestRunLimit: projection.runs.length + 1,
+              })).runs,
+            )
+          : newest;
       const queuedMessages = yield* projectionStore
         .getMessagesById(
           command.threadId,
@@ -5791,7 +5794,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         !runningRunExists &&
         backgroundWorkHoldsCompletion(
           derivePendingBackgroundWork({
-            latestRun: latestStartedRun,
+            latestRun: latestBackgroundRun,
             providerThreads: projection.providerThreads,
             turnItems: projection.turnItems.filter(
               (item) => item.type !== "subagent" || item.origin !== "app_owned",
