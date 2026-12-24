@@ -1,5 +1,6 @@
 import { useMessages } from "gt-react";
-import type { EnvironmentId, PullRequestRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
 import { useAtomValue } from "@effect/atom-react";
 import { useSyncExternalStore } from "react";
 

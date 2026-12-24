@@ -1,9 +1,9 @@
 import { mSource as m, msg } from "gt-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   TerminalEditorCapability,
   TerminalEditorProbeInput,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/terminalEditor";
 import { terminalEditorConnectionRef } from "@t3tools/client-runtime/editor-choice";
 import { useSyncExternalStore } from "react";
 import { environmentCatalog } from "./connection/catalog";

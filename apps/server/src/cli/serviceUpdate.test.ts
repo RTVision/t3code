@@ -1,5 +1,6 @@
 import { expect, it } from "@effect/vitest";
-import { EnvironmentId, ServerSelfUpdateError, type ServerConfig } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ServerSelfUpdateError, type ServerConfig } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as HostProcess from "@t3tools/shared/HostProcess";

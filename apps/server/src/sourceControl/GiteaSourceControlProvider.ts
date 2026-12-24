@@ -4,11 +4,10 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import {
   SourceControlProviderKind,
-  PositiveInt,
   SourceControlProviderError,
-  TrimmedNonEmptyString,
   type ChangeRequest,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sourceControl";
+import { PositiveInt, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import { sanitizeBranchFragment } from "@t3tools/shared/git";
 import { isSshRemoteUrl } from "@t3tools/shared/sourceControl";
 

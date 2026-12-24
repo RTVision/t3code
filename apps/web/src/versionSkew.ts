@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ServerConfig,
   ServerInstallation,
   ServerSelfUpdateCapability,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/environment";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import type { ServerUpdateState } from "@t3tools/client-runtime/state/server";
 import { compareSemverVersions, parseSemver } from "@t3tools/shared/semver";
 import { T3_NPM_PACKAGE, T3_NPM_REGISTRY, T3_NPX_COMMAND } from "@t3tools/shared/releasePackage";

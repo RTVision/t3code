@@ -2,7 +2,8 @@ import { act } from "../test/act";
 import { useLayoutEffect } from "react";
 import { create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import { EnvironmentId, type TerminalEditorCapability } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type TerminalEditorCapability } from "@t3tools/contracts/terminalEditor";
 import { invalidateTerminalEditors, useTerminalEditor } from "./terminalEditors";
 
 const state = vi.hoisted(() => ({ generation: 1 }));

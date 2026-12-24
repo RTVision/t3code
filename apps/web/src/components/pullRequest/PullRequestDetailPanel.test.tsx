@@ -1,16 +1,15 @@
 import { withI18n } from "../../../test/withI18n";
 import { act } from "../../../test/act";
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-  type ScopedThreadRef,
   type PullRequestActivity,
   type PullRequestDetailView,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
-import { AsyncResult, Atom } from "effect/reactivity";
+} from "@t3tools/contracts/pullRequest";
+import { type ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { type ReactNode, type ReactElement, type ComponentProps } from "react";
 import { create, type ReactTestRenderer } from "react-test-renderer";
@@ -139,7 +138,7 @@ vi.mock("./PullRequestGuideTab", () => ({ PullRequestGuideTab: () => null }));
 
 vi.mock("./PullRequestSummaryTab", async () => {
   const { PullRequestReactionBar } = await import("./PullRequestReactions");
-  const { pullRequestCanReact } = await import("@t3tools/contracts");
+  const { pullRequestCanReact } = await import("@t3tools/contracts/pullRequest");
   return {
     PullRequestSummaryTab: ({
       onFixFinding,

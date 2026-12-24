@@ -1,11 +1,10 @@
+import { EDITORS, type EditorId } from "@t3tools/contracts/editor";
 import {
-  EDITORS,
   type DesktopEditorConnectionRef,
   type EditorChoice,
-  type EditorId,
   type EditorOpenTarget,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/terminalEditor";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ConnectionTarget } from "./connection/model.ts";
 import { splitFilePathPosition, formatFilePathPosition } from "@t3tools/shared/fileLinks";
 

@@ -4,15 +4,14 @@ import {
   AuthOrchestrationOperateScope,
   AuthSourceControlWriteScope,
   AuthTerminalOperateScope,
-  DEFAULT_SERVER_SETTINGS,
-  type EditorChoice,
-  EnvironmentId,
-  type GitRunStackedActionResult,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { type EditorChoice } from "@t3tools/contracts/terminalEditor";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type GitRunStackedActionResult } from "@t3tools/contracts/git";
 import { DEFAULT_CLIENT_SETTINGS, type ClientSettings } from "@t3tools/contracts/settings";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const state = vi.hoisted(() => ({

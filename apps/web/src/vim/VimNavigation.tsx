@@ -1,6 +1,6 @@
 import { useGT, T } from "gt-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { STATIC_KEYBINDING_COMMANDS } from "@t3tools/contracts";
+import { STATIC_KEYBINDING_COMMANDS } from "@t3tools/contracts/keybindings";
 import { useClientSettings } from "../hooks/useSettings";
 import { dispatchAppCommand } from "./commandBus";
 import {

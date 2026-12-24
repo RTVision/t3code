@@ -6,7 +6,7 @@
  */
 import * as NodeFSP from "node:fs/promises";
 
-import type { ServerLowDiskSpace } from "@t3tools/contracts";
+import type { ServerLowDiskSpace } from "@t3tools/contracts/server";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

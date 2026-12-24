@@ -1,9 +1,9 @@
 import * as Effect from "effect/Effect";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import {
-  SourceControlProviderKind,
   type PullRequestCapabilities,
   type PullRequestViewerPermissions,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 
 import * as GiteaPullRequestApi from "./GiteaPullRequestApi.ts";
 import { giteaForkCapabilities } from "./GiteaForkCapabilities.ts";

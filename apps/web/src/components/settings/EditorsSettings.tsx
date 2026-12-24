@@ -1,6 +1,6 @@
 import { useGT, T } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
-import { EDITORS } from "@t3tools/contracts";
+import { EDITORS } from "@t3tools/contracts/editor";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useEditorChoice } from "../../editorPreferences";

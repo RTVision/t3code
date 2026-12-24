@@ -6,7 +6,7 @@ import type {
   PreviewAnnotationRegionTarget,
   PreviewAnnotationStrokeTarget,
   PreviewAnnotationStyleChange,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 
 function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === "string";

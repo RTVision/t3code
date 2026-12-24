@@ -1,10 +1,10 @@
 import { useAtomCommand } from "~/state/use-atom-command";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestComment,
   PullRequestRef,
   PullRequestReviewerCandidate,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import {
   hostReviewerQuery,
   reviewerCandidateView,

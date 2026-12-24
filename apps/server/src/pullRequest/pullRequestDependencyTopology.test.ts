@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  PullRequestDependencyContext,
-  type ProjectId,
-  SourceControlProviderKind,
-} from "@t3tools/contracts";
+import { PullRequestDependencyContext } from "@t3tools/contracts/pullRequest";
+import { type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import * as Schema from "effect/Schema";
 
 import type { ProviderChangeRequest } from "@t3tools/source-control-core/server/PullRequestProvider";

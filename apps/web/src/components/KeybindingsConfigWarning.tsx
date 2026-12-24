@@ -1,4 +1,5 @@
-import type { EditorId, EnvironmentId } from "@t3tools/contracts";
+import type { EditorId } from "@t3tools/contracts/editor";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";

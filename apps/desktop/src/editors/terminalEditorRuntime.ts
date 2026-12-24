@@ -11,7 +11,7 @@ import type {
   TerminalEditorLaunchResult,
   TerminalEditorSettingsInput,
   TerminalEditorReason,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/terminalEditor";
 import {
   encodeRequest,
   findNeovim,

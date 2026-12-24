@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import type { PullRequestCapabilities } from "@t3tools/contracts";
+import type { PullRequestCapabilities } from "@t3tools/contracts/pullRequest";
 
 import { giteaForkCapabilities } from "./GiteaForkCapabilities.ts";
 

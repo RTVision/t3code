@@ -1,7 +1,7 @@
 import * as Config from "effect/Config";
 import * as Schema from "effect/Schema";
 
-import type { PullRequestAction } from "@t3tools/contracts";
+import type { PullRequestAction } from "@t3tools/contracts/pullRequest";
 
 const DEFAULT_DRAFT_PREFIXES = ["WIP:", "[WIP]"] as const;
 

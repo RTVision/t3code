@@ -1,7 +1,7 @@
 import { act } from "../../../test/act";
 import { create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import { dispatchAppCommand } from "../../vim/commandBus";
 import { useChatShortcuts, type ChatShortcutsInput } from "./useChatShortcuts";
 import type { ChatComposerHandle } from "./ChatComposer";

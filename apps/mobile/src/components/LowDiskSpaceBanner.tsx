@@ -1,6 +1,6 @@
 import { useMessages, useGT } from "gt-react-native";
 import { describeLowDiskSpace } from "@t3tools/client-runtime/low-disk-space";
-import type { ServerLowDiskSpace } from "@t3tools/contracts";
+import type { ServerLowDiskSpace } from "@t3tools/contracts/server";
 import { View } from "react-native";
 
 import { cn } from "../lib/cn";

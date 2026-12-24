@@ -1,4 +1,4 @@
-import type { PullRequestCapabilities } from "@t3tools/contracts";
+import type { PullRequestCapabilities } from "@t3tools/contracts/pullRequest";
 
 export function giteaForkCapabilities(
   base: PullRequestCapabilities,

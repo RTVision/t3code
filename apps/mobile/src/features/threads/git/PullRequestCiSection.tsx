@@ -1,13 +1,13 @@
 import { getMessages, msg, T, useGT } from "gt-react-native";
 import * as Dialog from "../../../components/ui/Dialog";
 import { useAtomValue } from "@effect/atom-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestCiRun,
   PullRequestCiRunInput,
   PullRequestCiRerunTarget,
   PullRequestRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useState } from "react";
 import { Pressable, View } from "react-native";

@@ -7,7 +7,7 @@ import * as Path from "effect/Path";
 import * as GiteaCli from "./GiteaCli.ts";
 import * as ForgejoCli from "@t3tools/source-control-forgejo/server/ForgejoCli";
 import { ServerConfig } from "../config.ts";
-import { HttpServerResponse } from "effect/http";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 export class GiteaAttachmentError extends Schema.TaggedError<GiteaAttachmentError>()(
   "GiteaAttachmentError",

@@ -1,10 +1,10 @@
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
-  ProjectId,
   PullRequestDependencyContext,
   PullRequestDependencyEdge,
   PullRequestDependencyIssue,
-  SourceControlProviderKind,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
+import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 
 const MAX_EDGES = 400;
 const MAX_NODES = 300;
