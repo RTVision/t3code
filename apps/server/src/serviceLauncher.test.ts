@@ -2500,7 +2500,8 @@ process.send("ready");
       const waiting = Promise.withResolvers<"waiting">();
       const ready = Promise.withResolvers<"ready">();
       const launcher = new Launcher(root, pending, {
-        backupSpaceProbe: { canClone: async () => false },
+        // Compressed backups restore through a stream and never reach the copyFile fault above.
+        backupSpaceProbe: { canClone: async () => true },
         writeLog: (line) => {
           if (line.includes("Waiting for free space")) waiting.resolve("waiting");
         },
