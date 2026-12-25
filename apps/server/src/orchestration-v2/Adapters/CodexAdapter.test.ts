@@ -738,6 +738,8 @@ it.effect("reads the active MCP binding when a handoff starts the native Codex t
         threadSource: "user",
         config: {
           ...CodexAdapter.CODEX_THREAD_CONFIG,
+          "features.mcp_tool_list_changed": true,
+          suppress_unstable_features_warning: true,
           [T3_THREAD_ENV_KEY]: threadId,
           "mcp_servers.t3-code": {
             url: activeConfig.endpoint,
