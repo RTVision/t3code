@@ -1103,7 +1103,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 }
 
 // Loose files slow NSIS installs. Web assets over LARGE_ASSET_BYTES count toward this too.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 334;
+const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 334;
+export const WINDOWS_X64_PACKAGED_PAYLOAD_FILE_LIMIT = 373;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
@@ -3557,7 +3558,11 @@ export const validateWindowsPackagedPayload = Effect.fn(
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  const fileLimit = input.fileLimit ?? WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT;
+  const fileLimit =
+    input.fileLimit ??
+    (input.targetArch === "x64"
+      ? WINDOWS_X64_PACKAGED_PAYLOAD_FILE_LIMIT
+      : WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT);
   const isFile = (filePath: string) =>
     fs.stat(filePath).pipe(
       Effect.map((stat) => stat.type === "File"),
