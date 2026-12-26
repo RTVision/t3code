@@ -68,10 +68,12 @@ export type SourceControlCliDiscoverySpec = SourceControlDiscoverySpecBase & {
 export type SourceControlApiDiscoverySpec = SourceControlDiscoverySpecBase & {
   readonly type: "api";
   readonly probeAuth: Effect.Effect<SourceControlProviderAuth, never>;
-  readonly refineUnknownRemote?: (input: {
+  readonly matchConfiguredRemote?: (input: {
     readonly cwd: string;
     readonly context: SourceControlProvider.SourceControlProviderContext;
   }) => SourceControlProviderInfo | null;
+  /** For a host whose server URL is a setting. Failure means unknown, as for a managed CLI. */
+  readonly refineUnknownRemote?: SourceControlManagedCliDiscoverySpec["refineUnknownRemote"];
 };
 
 export type SourceControlManagedCliDiscoverySpec = SourceControlDiscoverySpecBase & {
@@ -458,6 +460,9 @@ function refineWithSpec(input: {
   if (spec.type === "managed-cli") {
     return spec.refineUnknownRemote({ cwd: input.cwd, context });
   }
+  if (spec.type === "api") {
+    return spec.refineUnknownRemote?.({ cwd: input.cwd, context }) ?? Effect.succeed(null);
+  }
   if (!isCliRemoteRefinementSpec(spec)) return Effect.succeed(null);
   const args = spec.remoteRefinementArgs?.(context) ?? spec.authArgs;
   return Effect.service(HostProcess.Environment).pipe(
@@ -495,8 +500,8 @@ export const refineUnknownRemoteProvider = Effect.fn("refineUnknownRemoteProvide
     readonly context: SourceControlProvider.SourceControlProviderContext;
   }): Effect.fn.Return<UnknownRemoteVerdict> {
     for (const spec of input.specs) {
-      if (spec.type !== "api" || spec.refineUnknownRemote === undefined) continue;
-      const provider = spec.refineUnknownRemote({ cwd: input.cwd, context: input.context });
+      if (spec.type !== "api" || spec.matchConfiguredRemote === undefined) continue;
+      const provider = spec.matchConfiguredRemote({ cwd: input.cwd, context: input.context });
       if (provider !== null) return { provider, settled: true };
     }
     const results = yield* Effect.forEach(input.specs, (spec) =>

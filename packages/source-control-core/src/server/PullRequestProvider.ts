@@ -302,6 +302,7 @@ export interface ProviderChangeRequestDetail extends ProviderChangeRequest {
   readonly behindBy?: number;
   readonly autoMergeEnabled?: boolean;
   readonly autoMergeMethod?: PullRequestMergeMethod;
+  readonly unresolvedThreadsBlockMerge?: boolean;
   readonly mergeQueue?: PullRequestMergeQueueEntry;
   readonly workflowApprovalsRequired?: number;
   readonly mergeQueueRemoval?: PullRequestMergeQueueRemoval;
@@ -443,6 +444,11 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     readonly missing: string;
     readonly unauthenticated?: string;
   };
+  /**
+   * Anyone who can read a change request here may comment on it, so `comment` is sent without a
+   * permission read. It must still refuse a number that is not a change request.
+   */
+  readonly readersMayComment?: true;
   readonly mergeMessageRewrite?: (message: string) => string;
   /** Use matching checkout keys instead of `owner/name`. */
   readonly repositoryKey?: (input: { readonly canonicalKey: string }) => string;
@@ -489,6 +495,8 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
       readonly filters?: PullRequestListFilters | undefined;
       /** Skip decorations that do not contribute to repository-qualified branch relationships. */
       readonly relationshipOnly?: boolean | undefined;
+      /** The caller shows no mergeability, labels or review requests, so the host may omit them. */
+      readonly brief?: boolean | undefined;
     },
   ) => Effect.Effect<ProviderChangeRequestPage, PullRequestProviderError>;
 
@@ -509,6 +517,7 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     readonly filters?: PullRequestListFilters | undefined;
     /** Skip decorations that do not contribute to repository-qualified branch relationships. */
     readonly relationshipOnly?: boolean | undefined;
+    readonly brief?: boolean | undefined;
   }) => Effect.Effect<ProviderBatchedChangeRequestPage, PullRequestProviderError>;
 
   /**
@@ -613,10 +622,16 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     input: ProviderRepositoryRef & {
       readonly number: number;
       readonly includeUpdateBranch?: boolean;
+      /** The review thread about to be written to, for a host that can check it in this read. */
+      readonly threadId?: string;
     },
   ) => Effect.Effect<
-    /** `headSha` is the head in this same read, from a host whose answer includes it. */
-    PullRequestViewerPermissions & { readonly headSha?: string | null | undefined },
+    PullRequestViewerPermissions & {
+      /** The head in this same read, from a host whose answer includes it. */
+      readonly headSha?: string | null | undefined;
+      /** This read found `threadId` on this change request; it fails for a thread on another. */
+      readonly threadVerified?: boolean | undefined;
+    },
     PullRequestProviderError
   >;
 
@@ -824,6 +839,8 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     input: ProviderRepositoryRef & {
       readonly number: number;
       readonly threadId: string;
+      /** From `getViewerPermissions`. Without it, the host checks the thread before writing. */
+      readonly threadVerified?: boolean | undefined;
       readonly body: string;
     },
   ) => Effect.Effect<void, PullRequestProviderError>;
@@ -842,6 +859,8 @@ export interface PullRequestProviderApi extends Partial<ProviderCiApi<PullReques
     input: ProviderRepositoryRef & {
       readonly number: number;
       readonly threadId: string;
+      /** From `getViewerPermissions`. Without it, the host checks the thread before writing. */
+      readonly threadVerified?: boolean | undefined;
       readonly resolved: boolean;
     },
   ) => Effect.Effect<void, PullRequestProviderError>;

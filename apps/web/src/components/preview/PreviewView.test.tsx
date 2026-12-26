@@ -239,6 +239,7 @@ vi.mock("~/previewMiniPlayerStore", () => ({
 }));
 
 vi.mock("~/rightPanelStore", () => ({
+  startPanelOpen: () => (open: () => void) => open(),
   selectSelectedRightPanelSurface: () => null,
   rightPanelHostRef: (ref: unknown) => ref,
   useRightPanelStore: {

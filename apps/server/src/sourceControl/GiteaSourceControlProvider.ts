@@ -94,7 +94,7 @@ export const makeDiscovery = Effect.map(
     label: "Gitea",
     installHint: GiteaCli.GITEA_SETUP_HINT,
     probeAuth: api.probeAuth,
-    refineUnknownRemote: ({ context }) => {
+    matchConfiguredRemote: ({ context }) => {
       if (
         Option.isNone(api.baseUrl) ||
         giteaRepositoryFromRemote(context.remoteUrl, api.baseUrl.value, api.sshHosts) === null

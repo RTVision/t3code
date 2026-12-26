@@ -66,6 +66,7 @@ vi.mock("../../hooks/useSettings", async (original) => ({
   ...(await original<typeof import("../../hooks/useSettings")>()),
   useClientSettings: () => "locale",
 }));
+vi.mock("./SettingsScopeContext", () => ({ useSettingsScope: () => ({ search: {} }) }));
 vi.mock("../../hooks/useMediaQuery", () => ({ useMediaQuery: () => false }));
 vi.mock("../clerk/useT3ConnectAuthPrompt", () => ({
   useT3ConnectAuthPrompt: () => ({ openAuthPrompt: vi.fn() }),
