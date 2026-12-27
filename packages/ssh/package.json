@@ -10,9 +10,6 @@
     "./tunnel": "./src/tunnel.ts",
     "./runner": "./src/runner.ts"
   },
-  "scripts": {
-    "test": "vp test run --config ../../vite.config.ts --dir ."
-  },
   "dependencies": {
     "@t3tools/contracts": "workspace:*",
     "@t3tools/shared": "workspace:*",

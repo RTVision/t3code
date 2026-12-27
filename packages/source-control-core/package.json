@@ -19,9 +19,6 @@
     "./server/SourceControlRateLimit": "./src/server/SourceControlRateLimit.ts",
     "./server/ActionsCi": "./src/server/ActionsCi.ts"
   },
-  "scripts": {
-    "test": "vp test run --config ../../vite.config.ts --dir ."
-  },
   "dependencies": {
     "@t3tools/contracts": "workspace:*",
     "@t3tools/shared": "workspace:*",

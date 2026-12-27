@@ -2,7 +2,7 @@ import { withI18n } from "../../../test/withI18n";
 import { act } from "../../../test/act";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ScopedProjectRef, type ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   type PullRequestActivity,
   type PullRequestDetailView,
@@ -271,10 +271,12 @@ let renderer: ReactTestRenderer;
 beforeEach(() => {
   access.allowed = true;
   vi.stubGlobal("window", { addEventListener: vi.fn(), removeEventListener: vi.fn() });
-  useComposerDraftStore.setState({ draftsByThreadKey: {} });
-  newThread
-    .mockReset()
-    .mockResolvedValue({ draftId: newDraftId, threadId: ThreadId.make("new-thread") });
+  useComposerDraftStore.setState(useComposerDraftStore.getInitialState());
+  newThread.mockReset().mockImplementation(async (projectRef: ScopedProjectRef) => {
+    const threadId = ThreadId.make("new-thread");
+    useComposerDraftStore.getState().setProjectDraftThreadId(projectRef, newDraftId, { threadId });
+    return { draftId: newDraftId, threadId };
+  });
   prepareThread.mockReset().mockResolvedValue({
     _tag: "Success",
     value: {
