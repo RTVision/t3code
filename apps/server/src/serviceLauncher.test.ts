@@ -2712,17 +2712,24 @@ setInterval(() => {}, 1_000);
       const check = (
         metadata: { readonly free: number; readonly needed: number } | undefined,
         cloneable = true,
+        signal?: AbortSignal,
       ) =>
         Effect.promise(() =>
-          databaseBackupAdmission(root, databasePath, {
-            readFreeBytes: () => Promise.resolve(1024 ** 4),
-            canClone: () => Promise.resolve(cloneable),
-            readCloneMetadataSpace: () => Promise.resolve(metadata),
-          }).then((result) => result.refusal),
+          databaseBackupAdmission(
+            root,
+            databasePath,
+            {
+              readFreeBytes: () => Promise.resolve(1024 ** 4),
+              canClone: () => Promise.resolve(cloneable),
+              readCloneMetadataSpace: () => Promise.resolve(metadata),
+            },
+            signal,
+          ).then((result) => result.refusal),
         );
 
       const tight = { free: 256 * 1024 ** 2, needed: 512 * 1024 ** 2 };
       assert.isUndefined(yield* check(undefined));
+      assert.include((yield* check(undefined, true, AbortSignal.abort())) ?? "", "took too long");
       assert.isUndefined(yield* check({ free: 1024 ** 3, needed: 512 * 1024 ** 2 }));
       assert.isUndefined(yield* check(tight, false));
       const blocker = yield* check(tight);
