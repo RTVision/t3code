@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { visitElements } from "../../test/reactElementTree";
 import { reactHookHarness as hooks } from "../../test/reactHookHarness";
 
+const Option = await vi.hoisted(() => import("effect/Option"));
 const state = vi.hoisted(() => ({
   grants: new Set<string>(),
   reconcile: vi.fn(),
@@ -11,7 +12,11 @@ const state = vi.hoisted(() => ({
   environment: {
     environmentId: "primary",
     label: "Primary",
-    entry: { enabled: true, target: { _tag: "PrimaryConnectionTarget" } },
+    entry: {
+      enabled: true,
+      profile: Option.none(),
+      target: { _tag: "PrimaryConnectionTarget", httpBaseUrl: "http://localhost" },
+    },
     connection: { phase: "connected", error: null, traceId: null },
     serverConfig: null,
   },
