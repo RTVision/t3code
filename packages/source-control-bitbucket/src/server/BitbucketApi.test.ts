@@ -735,30 +735,39 @@ it.effect("never puts a saved token that is unsafe for an HTTP header on the wir
   }).pipe(Effect.provide(layer));
 });
 
-it.effect("reports saved credentials as configured when Bitbucket cannot confirm them", () => {
-  const { execute, layer } = makeLayer({
-    response: () => new Response(null, { status: 401 }),
-    env: { T3CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0" },
-  });
+const rejectedCredentialDetail =
+  'Bitbucket rejected the configured credentials. Check Settings → Source control & issues (an access token there takes precedence over an API token); API tokens require "Create API token with scopes" for Bitbucket, not classic Atlassian API tokens.';
 
-  return Effect.gen(function* () {
-    const bitbucket = yield* BitbucketApi.BitbucketApi;
-    const settings = yield* TestSourceControlHost.TestSourceControlHostSettings;
-
-    assert.strictEqual((yield* bitbucket.probeAuth).status, "unauthenticated");
-    assert.strictEqual(execute.mock.calls.length, 0);
-
-    yield* settings.update({
-      sourceControlHosts: { bitbucket: { accessToken: "saved-access-token" } },
+it.effect.each([
+  [401, rejectedCredentialDetail],
+  [403, "An access token is configured."],
+] as const)(
+  "reports saved credential details after HTTP %s from the account probe",
+  ([status, detail]) => {
+    const { execute, layer } = makeLayer({
+      response: () => new Response(null, { status }),
+      env: { T3CODE_BITBUCKET_API_BASE_URL: "https://api.test.local/2.0" },
     });
-    assert.deepStrictEqual(yield* bitbucket.probeAuth, {
-      status: "unknown",
-      account: Option.none(),
-      host: Option.some("bitbucket.org"),
-      detail: Option.some("An access token is configured."),
-    });
-  }).pipe(Effect.provide(layer));
-});
+
+    return Effect.gen(function* () {
+      const bitbucket = yield* BitbucketApi.BitbucketApi;
+      const settings = yield* TestSourceControlHost.TestSourceControlHostSettings;
+
+      assert.strictEqual((yield* bitbucket.probeAuth).status, "unauthenticated");
+      assert.strictEqual(execute.mock.calls.length, 0);
+
+      yield* settings.update({
+        sourceControlHosts: { bitbucket: { accessToken: "saved-access-token" } },
+      });
+      assert.deepStrictEqual(yield* bitbucket.probeAuth, {
+        status: "unknown",
+        account: Option.none(),
+        host: Option.some("bitbucket.org"),
+        detail: Option.some(detail),
+      });
+    }).pipe(Effect.provide(layer));
+  },
+);
 
 it.effect.each([404, 403])("exposes repository lookup details only for HTTP 404 (%s)", (status) => {
   const { layer } = makeLayer({
@@ -983,10 +992,7 @@ it.effect.each([401, 403] as const)(
 );
 
 it.effect.each([
-  [
-    401,
-    'Bitbucket rejected the configured credentials. Check Settings → Source control & issues (an access token there takes precedence over an API token); API tokens require "Create API token with scopes" for Bitbucket, not classic Atlassian API tokens.',
-  ],
+  [401, rejectedCredentialDetail],
   [403, "Your Bitbucket token can't access this repository or action."],
 ] as const)("reports distinct failures for HTTP %s when a token was sent", ([status, detail]) =>
   Effect.gen(function* () {

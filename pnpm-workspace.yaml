@@ -99,8 +99,8 @@ catalog:
   tailwindcss: 4.3.3
   tldts: 7.4.2
   undici: 8.12.4
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
-  vite-plus: 1.12.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
   ws: 8.22.0
   yaml: ^2.9.0
   # Markdown pipeline: the server counts find matches with the same parser the
@@ -258,8 +258,6 @@ overrides:
   "ws@^8": "catalog:"
   vite: "catalog:"
   vite-plus: "catalog:"
-  # Oxfmt 0.84 reformats every Astro page. Drop this to take it in a change of its own.
-  "vite-plus>oxfmt": 0.81.0
   yaml: "catalog:"
   # @vercel/routing-utils pins exactly 6.1.0, which has a ReDoS advisory (GHSA-9wv6-86v2-598j).
   "@vercel/routing-utils>path-to-regexp": 6.3.0
@@ -460,16 +458,16 @@ minimumReleaseAgeExclude:
   - "@effect/sql-sqlite-do@4.2.0"
   - "@effect/vitest@4.2.0"
   - effect@4.2.2
-  - "@voidzero-dev/vite-plus-core@8.4.5000"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.12.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.12.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.12.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.12.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.12.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.12.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.12.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.12.0"
-  - vite-plus@1.12.0
+  - "@voidzero-dev/vite-plus-core@8.4.0"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.9.0"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.9.0"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.9.0"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.9.0"
+  - vite-plus@1.9.0
   - "@clerk/clerk-js@6.50.4"
   - "@clerk/electron@0.1.28"
   - "@clerk/expo-native-components@1.1.3"
