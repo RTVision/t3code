@@ -187,7 +187,7 @@ export function PendingReviewCommentCard({
         />
       ) : (
         <p
-          className="mt-2 whitespace-pre-wrap leading-relaxed"
+          className="mt-2 wrap-anywhere whitespace-pre-wrap leading-relaxed"
           dir={markdownProseDirection(comment.body)}
         >
           {comment.body}

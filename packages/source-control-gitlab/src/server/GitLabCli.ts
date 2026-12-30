@@ -450,6 +450,11 @@ function stateArgs(state: "open" | "closed" | "merged" | "all"): ReadonlyArray<s
   }
 }
 
+/** glab reads a number with Unicode padding as a branch name. */
+function mergeRequestArgument(reference: string): string {
+  return /^#?(\d+)$/.exec(reference.trim())?.[1] ?? reference;
+}
+
 function normalizeHeadSelector(headSelector: string): string {
   const trimmed = headSelector.trim();
   const ownerBranch = /^[^:]+:(.+)$/.exec(trimmed);
@@ -796,7 +801,15 @@ export const make = Effect.gen(function* () {
       return executeMergeRequest({
         cwd: input.cwd,
         reference: input.reference,
-        args: ["mr", "view", ...repositoryArgs(input), "--output", "json", "--", input.reference],
+        args: [
+          "mr",
+          "view",
+          ...repositoryArgs(input),
+          "--output",
+          "json",
+          "--",
+          mergeRequestArgument(input.reference),
+        ],
       }).pipe(
         Effect.map((result) => result.stdout.trim()),
         Effect.flatMap((raw) =>
@@ -1025,7 +1038,7 @@ export const make = Effect.gen(function* () {
       return executeMergeRequest({
         cwd: input.cwd,
         reference: input.reference,
-        args: ["mr", "checkout", "--", input.reference],
+        args: ["mr", "checkout", "--", mergeRequestArgument(input.reference)],
       }).pipe(Effect.asVoid);
     }),
   });
