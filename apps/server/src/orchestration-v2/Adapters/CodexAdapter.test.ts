@@ -747,6 +747,7 @@ it.effect("reads the active MCP binding when a handoff starts the native Codex t
           "features.mcp_tool_list_changed": true,
           suppress_unstable_features_warning: true,
           [T3_THREAD_ENV_KEY]: threadId,
+          "shell_environment_policy.set.T3CODE_LISTENER_OWNER": `${encodeURIComponent(harness.session.providerSessionId)}/1`,
           "mcp_servers.t3-code": {
             url: activeConfig.endpoint,
             tool_timeout_sec: 3_900,

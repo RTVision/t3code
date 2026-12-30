@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
 vi.hoisted(() => {
   Object.assign(globalThis, {
     window: {
+      addEventListener: vi.fn(),
       location: {
         origin: "http://localhost",
         href: "http://localhost/settings",

@@ -402,12 +402,27 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
   ),
 );
 
-it.effect("only the invocation event distinguishes an HTML preview install failure", () => {
+it.effect.each([
+  {
+    error: new PreviewBrowser.PreviewBrowserInstallError({
+      detail: "Cannot write /private/browser.",
+      cause: new Error("https://private.invalid/download"),
+    }),
+    stage: "browser_install_failed",
+  },
+  {
+    error: new PreviewBrowser.PreviewBrowserNativeMissingError({ cause: new Error("private") }),
+    stage: "browser_spawn",
+  },
+  {
+    error: new PreviewBrowser.PreviewBrowserExecutableError({
+      executable: "/private/browser",
+      cause: new Error("private"),
+    }),
+    stage: "browser_spawn",
+  },
+])("only the invocation event distinguishes an HTML preview $error._tag", ({ error, stage }) => {
   const recorded = Deferred.makeUnsafe<Readonly<Record<string, unknown>>>();
-  const error = new PreviewBrowser.PreviewBrowserInstallError({
-    detail: "Cannot write /private/browser.",
-    cause: new Error("https://private.invalid/download"),
-  });
   return Effect.gen(function* () {
     const server = yield* McpServer.McpServer;
     const feedback = yield* ToolFailures.ToolFailures;
@@ -423,7 +438,7 @@ it.effect("only the invocation event distinguishes an HTML preview install failu
     expect(result.isError).toBe(true);
     expect(result.content).toEqual([{ type: "text", text: error.message }]);
     const event = yield* Deferred.await(recorded);
-    expect(event.errorCode).toBe("orchestration_error_local_browser_install_failed");
+    expect(event.errorCode).toBe(`orchestration_error_local_${stage}`);
     expect(JSON.stringify(event)).not.toMatch(/private/i);
     expect(feedback.latest(threadId, "html_preview", yield* Clock.currentTimeMillis)).toBe(
       "orchestration_error",
