@@ -394,7 +394,9 @@ export const make = Effect.gen(function* () {
                     ? input.command === "tea"
                       ? "Authenticate this server with `tea login add`."
                       : "Authenticate this server with `fj auth login`, `fj auth add-token`, or `gt auth login`."
-                    : "Forgejo CLI command failed.",
+                    : cause._tag === "VcsProcessTimeoutError"
+                      ? `Forgejo CLI command timed out after ${cause.timeoutMs}ms.`
+                      : "Forgejo CLI command failed.",
             }),
         ),
       );

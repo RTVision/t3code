@@ -57,7 +57,9 @@ describe("isEntrypoint", () => {
       ).toBe(true);
     },
   );
+});
 
+describe("t3 CLI", () => {
   it.skipIf(!isLinux)("sets /proc/<pid>/comm to t3 without overwriting /proc/<pid>/cmdline", () => {
     const dir = makeTempDir();
     const probePath = NodePath.join(dir, "probe.mjs");
@@ -102,9 +104,7 @@ describe("isEntrypoint", () => {
     expect(proc.cmdline.slice(-cliArgs.length - 1)).toEqual([binPath, ...cliArgs]);
     expect(proc.cmdline.join(" ")).toMatch(/ serve --host 127\.0\.0\.1 --port \d+/);
   });
-});
 
-describe("t3 CLI", () => {
   // regression: #62813
   it.skipIf(!isLinux)("doctor restarts the service when its terminal hangs up", () => {
     const dir = makeTempDir();
@@ -150,18 +150,14 @@ describe("t3 CLI", () => {
   });
 
   it("reports an unexpected failure on stderr, so --json stdout stays empty", () => {
-    const dir = makeTempDir();
-    const baseDir = NodePath.join(dir, "not-a-directory");
-    NodeFS.writeFileSync(baseDir, "");
-
     const result = NodeChildProcess.spawnSync(
       process.execPath,
-      [binPath, "thread", "list", "--json", "--base-dir", baseDir],
-      { encoding: "utf8" },
+      [binPath, "thread", "list", "--json", "--base-dir", makeTempDir()],
+      { encoding: "utf8", env: { ...process.env, T3CODE_PORT: "not-a-port" } },
     );
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr).toContain("ERROR");
+    expect(result.stderr).toContain("ConfigError");
   });
 });
