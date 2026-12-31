@@ -59,6 +59,7 @@ vi.mock("gt-react", async (importOriginal) => {
   return { ...gt, useMessages: () => gt.mSource };
 });
 vi.mock("./state/use-atom-command", () => ({ useAtomCommand: () => state.run }));
+vi.mock("./state/environments", () => ({ readEnvironment: () => null }));
 vi.mock("./state/session", () => ({
   useEnvironmentScope: (environmentId: string, scope: string) =>
     scope === AuthOrchestrationOperateScope

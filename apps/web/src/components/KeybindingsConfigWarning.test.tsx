@@ -34,6 +34,7 @@ const state = vi.hoisted(() => ({
   remoteOpen: vi.fn(),
 }));
 
+vi.mock("../state/environments", () => ({ readEnvironment: () => undefined }));
 vi.mock("../connection/runtime", () => ({ connectionAtomRuntime: undefined }));
 vi.mock("@t3tools/client-runtime/state/session", () => ({
   createEnvironmentSessionAtoms: () => ({
@@ -138,19 +139,20 @@ it("updates a visible warning on revocation and blocks its retained action until
             environmentId={environmentId}
             configPath="/t3/keybindings.json"
             availableEditors={["vscode"]}
-            message="Invalid shortcut"
+            issues={[{ kind: "keybindings.malformed-config", message: "Invalid shortcut" }]}
+            onShowInSettings={vi.fn()}
           />
         </RegistryContext.Provider>,
       ),
     );
   });
-  const open = renderer!.root.findByType("button").props.onClick;
-  expect(renderer!.root.findByType("button").props.disabled).toBe(false);
+  const open = renderer!.root.findByProps({ variant: "outline" }).props.onClick;
+  expect(renderer!.root.findByProps({ variant: "outline" }).props.disabled).toBe(false);
   await act(async () => {
     state.registry!.set(state.sessions.get(environmentId)!, AsyncResult.success(session([])));
     await open();
   });
-  expect(renderer!.root.findByType("button").props.disabled).toBe(true);
+  expect(renderer!.root.findByProps({ variant: "outline" }).props.disabled).toBe(true);
   expect(state.run).not.toHaveBeenCalled();
   expect(state.toast).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -164,7 +166,7 @@ it("updates a visible warning on revocation and blocks its retained action until
       AsyncResult.success(session([AuthOrchestrationOperateScope])),
     );
   });
-  expect(renderer!.root.findByType("button").props.disabled).toBe(false);
+  expect(renderer!.root.findByProps({ variant: "outline" }).props.disabled).toBe(false);
   await act(async () => open());
   expect(state.run).toHaveBeenCalledExactlyOnceWith({
     environmentId,
@@ -195,13 +197,14 @@ it.each(["terminal", "remote-gui"] as const)(
               environmentId={environmentId}
               configPath="/t3/keybindings.json"
               availableEditors={route === "terminal" ? [] : ["vscode"]}
-              message="Invalid shortcut"
+              issues={[{ kind: "keybindings.malformed-config", message: "Invalid shortcut" }]}
+              onShowInSettings={vi.fn()}
             />
           </RegistryContext.Provider>,
         ),
       );
     });
-    const button = renderer!.root.findByType("button");
+    const button = renderer!.root.findByProps({ variant: "outline" });
     // Invoke the same retained handler to prove the real dispatcher accepts this route.
     await act(async () => button.props.onClick());
     expect(route === "terminal" ? state.bridge : state.remoteOpen).toHaveBeenCalledOnce();
@@ -217,11 +220,12 @@ it("refreshes warning availability when the selected editor route and live grant
         environmentId={environmentId}
         configPath="/t3/keybindings.json"
         availableEditors={["vscode"]}
-        message="Invalid shortcut"
+        issues={[{ kind: "keybindings.malformed-config", message: "Invalid shortcut" }]}
+        onShowInSettings={vi.fn()}
       />
     </RegistryContext.Provider>
   );
-  const disabled = () => renderer!.root.findByType("button").props.disabled;
+  const disabled = () => renderer!.root.findByProps({ variant: "outline" }).props.disabled;
   await act(async () => {
     renderer = create(withI18n(warning()));
   });

@@ -21,7 +21,7 @@ import * as GitLabSourceControlProvider from "./GitLabSourceControlProvider.ts";
 // source project only by `source_project_id`, never by a `source_project` path.
 it.effect("names a fork merge request's source project from real glab list output", () =>
   Effect.gen(function* () {
-    const branch = "feature/fork-work";
+    const branch = "feature/fork-work\u00a0";
     const mergeRequest = (iid: number, sourceProjectId: number) => ({
       id: 9000 + iid,
       iid,
@@ -64,7 +64,10 @@ it.effect("names a fork merge request's source project from real glab list outpu
               process: {
                 run: (input) =>
                   Effect.sync(() => {
-                    if (input.args[0] !== "api") return TestSourceControlHost.processOutput(output);
+                    if (input.args[0] !== "api") {
+                      expect(input.args).toContain(branch);
+                      return TestSourceControlHost.processOutput(output);
+                    }
                     const path = input.args[1];
                     if (path?.includes("/merge_requests?")) {
                       explicitListCalls.push({ path, host: input.env?.GITLAB_HOST });
@@ -134,7 +137,7 @@ it.effect("names a fork merge request's source project from real glab list outpu
     });
     expect(explicitListCalls).toEqual([
       {
-        path: "projects/alice%2Fupstream/merge_requests?source_branch=feature%2Ffork-work&state=all&per_page=20&page=1",
+        path: "projects/alice%2Fupstream/merge_requests?source_branch=feature%2Ffork-work%C2%A0&state=all&per_page=20&page=1",
         host: "gitlab.example.com",
       },
     ]);
