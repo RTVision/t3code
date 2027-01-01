@@ -1428,9 +1428,7 @@ const make = Effect.fn("makeHostResources")(function* () {
   );
   const readPressure = Stream.runHead(pressure).pipe(
     Effect.map((latest) => (latest._tag === "Some" ? latest.value : CALM_HOST_PRESSURE)),
-    Effect.flatMap((latest) =>
-      Effect.map(Ref.get(unmeasured), (kinds) => ({ ...latest, unmeasured: kinds })),
-    ),
+    Effect.zipWith(Ref.get(unmeasured), (latest, kinds) => ({ ...latest, unmeasured: kinds })),
   );
   return HostResources.of({ read: Cache.get(cache, "host"), pressure, readPressure });
 });

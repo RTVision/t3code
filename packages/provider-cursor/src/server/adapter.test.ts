@@ -3875,14 +3875,23 @@ describe("CursorAdapter", () => {
   );
 });
 
-const liveAgentOptions = (model: string, cwd: string, threadId: string, runtimeMode: RuntimeMode) =>
-  makeCursorAgentOptions({
+const liveAgentOptions = (
+  model: string,
+  cwd: string,
+  threadId: string,
+  runtimeMode: RuntimeMode,
+) => {
+  const options = makeCursorAgentOptions({
     apiKey: "synthetic-cursor-api-key",
     modelSelection: { instanceId: CURSOR_INSTANCE, model },
     runtimePolicy: { runtimeMode, interactionMode: "default", cwd },
     threadId: ThreadId.make(threadId),
     platform: "linux",
   });
+  // These fake-backend tests need neither a host sandbox nor the SDK's prewarmed store.
+  const { sandboxOptions: _, ...local } = options.local ?? {};
+  return { ...options, local };
+};
 
 const liveCursorEnv = Effect.fn("CursorTest.liveEnv")(function* (prefix: string) {
   const fileSystem = yield* FileSystem.FileSystem;

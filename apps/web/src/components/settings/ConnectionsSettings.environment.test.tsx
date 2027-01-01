@@ -97,6 +97,7 @@ vi.mock("../../state/environments", async (original) => ({
 vi.mock("../../state/session", async (original) => ({
   ...(await original<typeof import("../../state/session")>()),
   useEnvironmentSessionState: () => ({ data: null }),
+  usePreparedConnection: () => Option.none(),
   readEnvironmentScope: (_id: unknown, grant: string) => state.grants.has(grant),
   useEnvironmentScope: (_id: unknown, grant: string) => state.grants.has(grant),
 }));
