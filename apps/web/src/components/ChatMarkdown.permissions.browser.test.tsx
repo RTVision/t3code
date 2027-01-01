@@ -422,6 +422,7 @@ it("preserves keyboard activation of a file-options button", async () => {
       href="readme.md"
       targetPath="readme.md"
       iconPath="readme.md"
+      appIcon={null}
       workspaceRelativePath="readme.md"
       panelPath={null}
       label="Readme"

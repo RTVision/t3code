@@ -18,7 +18,7 @@ import { reviewCommentRangeText } from "~/lib/composerContextRecords";
 import { isMacPlatform } from "~/lib/utils";
 import { markdownProseDirection } from "~/textDirection";
 
-import { isCommentSubmitShortcut } from "./commentSubmitShortcut";
+import { isCommentCancelShortcut, isCommentSubmitShortcut } from "./commentSubmitShortcut";
 
 interface DiffCommentSecondaryAction {
   readonly label: string;
@@ -86,6 +86,7 @@ export function DiffCommentAnnotation({
   const trimmedText = displayedText.trim();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const shouldFocus = editing || (kind === "draft" && focusOnMount);
+  const initializedTextarea = useRef<HTMLTextAreaElement | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- focuses the draft textarea on the next animation frame after mount
   useLayoutEffect(() => {
@@ -181,6 +182,7 @@ export function DiffCommentAnnotation({
         }
         event.preventDefault();
         event.stopPropagation();
+        if (!isCommentCancelShortcut(event)) return;
         if (speech && speech.state.phase !== "idle") speech.cancel();
         else cancel();
       }}
@@ -198,6 +200,8 @@ export function DiffCommentAnnotation({
           aria-label={gt`Comment on lines ${{ rangeLabel: reviewCommentRangeText(rangeLabel, messages) }}`}
           onValueChange={editing ? setEditText : (onTextChange ?? setLocalDraftText)}
           onFocus={(event) => {
+            if (initializedTextarea.current === event.currentTarget) return;
+            initializedTextarea.current = event.currentTarget;
             const end = event.currentTarget.value.length;
             event.currentTarget.setSelectionRange(end, end);
           }}
@@ -207,9 +211,10 @@ export function DiffCommentAnnotation({
               event.stopPropagation();
               return;
             }
-            if (isCommentSubmitShortcut(event, trimmedText, pending, speech?.blocksSubmission)) {
+            if (isCommentSubmitShortcut(event)) {
               event.preventDefault();
-              submit(speech, saveComment);
+              event.stopPropagation();
+              if (!event.repeat) submit(speech, saveComment);
             }
           }}
         />
