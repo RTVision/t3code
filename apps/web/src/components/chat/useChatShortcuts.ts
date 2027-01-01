@@ -310,6 +310,7 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       )
         return;
       const isBlockedByOpenLayer =
+        command === "chat.find" ||
         command === "rightPanel.close" ||
         command === "rightPanel.toggle" ||
         command === "rightPanel.toggleMaximized" ||
@@ -319,7 +320,9 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
       if (
         isBlockedByOpenLayer &&
         doc.querySelector(
-          command === "threadPanel.toggle" ? OPEN_LAYER_EXCEPT_THREAD_DETAILS : OPEN_LAYER,
+          command === "threadPanel.toggle" || command === "chat.find"
+            ? OPEN_LAYER_EXCEPT_THREAD_DETAILS
+            : OPEN_LAYER,
         )
       )
         return;
@@ -392,6 +395,11 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
         (isPopout && candidate === "thread.stop"),
       readContext: () => input.getShortcutContext(event.target),
     });
+    if (
+      command === "chat.find" &&
+      pane.ownerDocument.querySelector(OPEN_LAYER_EXCEPT_THREAD_DETAILS)
+    )
+      return;
     let run: ChatShortcutHandler | undefined;
     if (command === "thread.stop" && isPopout) {
       if (input.threadFindActive && event.key === "Escape") return;
